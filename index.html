@@ -280,7 +280,7 @@ function layout(view){
  if(!m.size||view!=="both"){B=block(!m.size?all:of([view,"j"]))}
  else{const s=D.split,A=block(of(["a"]),{[s.a]:9999}),C=block(of(["b"]),{[s.b]:1}),J=block(of(["j"])),ra=A.grp.get(s.a).g.row,rb=C.grp.get(s.b).g.row,top=Math.max(ra,rb),right=G=>Math.max(...G.groups.map(g=>g.x+g.w)),X=(G,i)=>{const e=G.grp.get(i);return e.g.x+e.i*(CW+CG)+CW/2};
   A.groups.forEach(g=>g.row+=top-ra);const shift=right(A)+110;mid=right(A)+55;C.groups.forEach(g=>{g.row+=top-rb;g.x+=shift});
-  if(J.groups.length){const jw=right(J),low=Math.max(top,...[...A.groups,...C.groups].filter(g=>g.row>top&&g.x<mid+jw&&g.x+g.w>mid-jw).map(g=>g.row));J.groups.forEach(g=>{g.row+=low+1;g.x+=(X(A,s.a)+X(C,s.b))/2-jw/2})}
+  if(J.groups.length){const jw=right(J),jx=(X(A,s.a)+X(C,s.b))/2-jw/2,low=Math.max(top,...[...A.groups,...C.groups].filter(g=>g.row>top&&g.x<jx+jw+GG&&g.x+g.w>jx-GG).map(g=>g.row));J.groups.forEach(g=>{g.row+=low+1;g.x+=jx})}
   const groups=[...A.groups,...C.groups,...J.groups],rows=[];groups.forEach(g=>(rows[g.row]??=[]).push(g));for(let i=0;i<rows.length;i++)rows[i]=(rows[i]||[]).sort((x,y)=>x.x-y.x);
   B={groups,rows,grp:new Map([...A.grp,...C.grp,...J.grp]),meet:top};}
  const{groups,rows,grp}=B,inn=q=>grp.has(q.id),parents=p=>rel.par(p).filter(inn),spouses=p=>rel.sp(p).filter(inn),kids=p=>rel.kid(p).filter(inn);
@@ -308,7 +308,7 @@ function tree(){
  $("#wl").setAttribute("d",d);
  const w=$("#wood"),plot=$(".plot"),fit=()=>Math.min(1,(w.clientWidth-42)/L.W),setZ=z=>{zoom=z;plot.style.zoom=z||Math.max(.72,fit())},cur=()=>+plot.style.zoom;
  setZ(zoom);const keep=z=>{const o=cur(),x=(w.scrollLeft+w.clientWidth/2-20)/o;setZ(z);w.scrollLeft=x*cur()+20-w.clientWidth/2};$("#zf").onclick=()=>{zoom=0;plot.style.zoom=fit()};$("#zi").onclick=()=>keep(Math.min(2,cur()*1.2));$("#zo").onclick=()=>keep(Math.max(.1,cur()/1.2));
- const last=L.rows.at(-1);w.scrollLeft=(last[0].x+last.at(-1).x+last.at(-1).w)/2*cur()+20-w.clientWidth/2;
+ const end=L.rows.at(-1),jn=end.filter(g=>g.m.some(p=>L.m.get(p.id)==="j")),last=jn.length?jn:end;w.scrollLeft=(last[0].x+last.at(-1).x+last.at(-1).w)/2*cur()+20-w.clientWidth/2;
  const draw=()=>{const[a,b]=trace,path=a&&b?route(a,b):null;w.classList.toggle("on",!!path);$("#kin").textContent=a&&b?(path?kinship(path):"No connection between them is recorded yet."):"";$$(".leaf").forEach(n=>n.classList.toggle("hit",!!path?.includes(n.dataset.id)));
   let t="";(path&&path.every(x=>L.grp.has(x))?path:[]).forEach((x,i)=>{if(!i)return;let p=P(path[i-1]),q=P(x);if((p.parents||[]).includes(q.id))[p,q]=[q,p];if((q.parents||[]).includes(p.id)){t+=toKid(p,q);t+=elbow(L.ax(q),q)}else t+=wed(p,q)});$("#wt").setAttribute("d",t)};
  $$("[data-view]").forEach(b=>b.onclick=()=>{view=b.dataset.view;zoom=0;tree()});
