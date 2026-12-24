@@ -265,7 +265,6 @@ function block(ids,edge={}){
  const apart=(a,b)=>{const A=grp.get(a.id),B=grp.get(b.id);return A.g===B.g&&Math.abs(A.i-B.i)>1};
  const far=(a,b)=>spouses(b).length>spouses(a).length?[a,b]:[b,a];
  const ax=p=>{const a=parents(p);if(a.length===2&&apart(a[0],a[1])){const[f,h]=far(a[0],a[1]);return cx(f.id)+(cx(h.id)<cx(f.id)?-1:1)*(CW+CG)/2}return a.reduce((s,q)=>s+cx(q.id),0)/a.length};
- const lane=p=>{const a=parents(p);if(!a.length)return 0;const g=grp.get(a[0].id).g,k=x=>parents(x).map(q=>q.id).sort().join(),u=[...new Map(g.m.flatMap(kids).map(c=>[k(c),ax(c)]))].sort((x,y)=>x[1]-y[1]).map(x=>x[0]);return u.length>1?(u.indexOf(k(p))-(u.length-1)/2)*10:0};
  const seen=new Set(),visit=g=>{if(seen.has(g))return;seen.add(g);(rows[g.row]??=[]).push(g);g.m.forEach(p=>parents(p).forEach(q=>visit(grp.get(q.id).g)));g.m.forEach(p=>kids(p).forEach(q=>visit(grp.get(q.id).g)))};
  [...groups].sort((a,b)=>b.row-a.row).forEach(visit);for(let i=0;i<rows.length;i++)rows[i]??=[];
  const pack=(row,want)=>{let o=0;const b=[];row.forEach((g,i)=>{const[d,w]=want(g);b.push({s:(d-o)*w,w,n:[[g,o]]});o+=g.w+GG;while(b.length>1&&b.at(-2).s/b.at(-2).w>b.at(-1).s/b.at(-1).w){const z=b.pop(),y=b.at(-1);y.s+=z.s;y.w+=z.w;y.n.push(...z.n)}});b.forEach(k=>k.n.forEach(([g,q])=>g.x=k.s/k.w+q))};
@@ -289,7 +288,11 @@ function layout(view){
  const apart=(a,b)=>{const A=grp.get(a.id),B=grp.get(b.id);return A.g===B.g&&Math.abs(A.i-B.i)>1};
  const far=(a,b)=>spouses(b).length>spouses(a).length?[a,b]:[b,a];
  const ax=p=>{const a=parents(p);if(a.length===2&&apart(a[0],a[1])){const[f,h]=far(a[0],a[1]);return cx(f.id)+(cx(h.id)<cx(f.id)?-1:1)*(CW+CG)/2}return a.reduce((s,q)=>s+cx(q.id),0)/a.length};
- const lane=p=>{const a=parents(p);if(!a.length)return 0;const g=grp.get(a[0].id).g,k=x=>parents(x).map(q=>q.id).sort().join(),u=[...new Map(g.m.flatMap(kids).map(c=>[k(c),ax(c)]))].sort((x,y)=>x[1]-y[1]).map(x=>x[0]);return u.length>1?(u.indexOf(k(p))-(u.length-1)/2)*10:0};
+ // families whose sibling bars would overlap on the same row each get their own height; the widest sits on top
+ const fk=p=>parents(p).map(q=>q.id).sort().join(),drop=new Map();rows.forEach(r=>{const f=new Map();r.flatMap(g=>g.m).forEach(p=>{if(!parents(p).length)return;const k=fk(p),e=f.get(k)||{k,l:ax(p),r:ax(p)};e.l=Math.min(e.l,cx(p.id));e.r=Math.max(e.r,cx(p.id));f.set(k,e)});
+  const v=[...f.values()].sort((a,b)=>b.r-b.l-a.r+a.l),hit=(a,b)=>a!==b&&a.l<b.r+8&&b.l<a.r+8;v.forEach(a=>{const u=new Set(v.filter(b=>b.c!=null&&hit(a,b)).map(b=>b.c));a.c=0;while(u.has(a.c))a.c++});
+  const done=new Set();v.forEach(a=>{if(done.has(a))return;const s=[a];done.add(a);for(const x of s)v.forEach(b=>{if(!done.has(b)&&hit(x,b)){done.add(b);s.push(b)}});const n=Math.max(...s.map(x=>x.c));s.forEach(x=>drop.set(x.k,n?(x.c-n/2)*Math.min(12,30/n):0))})});
+ const lane=p=>drop.get(fk(p))||0;
  return{groups,rows,grp,m,mid,meet:B.meet,cx,ax,apart,far,lane,parents,spouses,kids,y:id=>grp.get(id).g.row*RH,W:Math.max(...groups.map(g=>g.x+g.w)),H:(rows.length-1)*RH+CH}}
 function route(a,b){const prev=new Map([[a,null]]),q=[a];for(const id of q){if(id===b)break;const p=P(id);for(const n of[...parents(p),...kids(p),...spouses(p)])if(!prev.has(n.id)){prev.set(n.id,id);q.push(n.id)}}if(!prev.has(b))return null;const o=[];for(let x=b;x;x=prev.get(x))o.unshift(x);return o}
 function kinship(path){const n=path.length-1,step=(a,b)=>(P(a).parents||[]).includes(b);let[a,b]=[path[0],path[n]];const down=path.every((x,i)=>!i||step(x,path[i-1])),upw=path.every((x,i)=>!i||step(path[i-1],x));
