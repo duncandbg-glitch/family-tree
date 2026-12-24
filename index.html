@@ -114,6 +114,9 @@ section.part>h2{font-size:2rem;margin-bottom:.8rem}
 .pics{display:flex;flex-wrap:wrap;gap:1.2rem}
 figure{margin:0;max-width:100%}
 figure img{display:block;max-width:100%;height:15rem;object-fit:contain;border:7px solid var(--sheet);outline:1px solid var(--rule)}
+.enl{display:block;background:none;border:0;padding:0;cursor:zoom-in}
+dialog.wide{width:min(70rem,calc(100% - 1rem))}dialog.wide .pad{padding:1rem}
+.full{display:block;width:100%;height:auto;margin-top:.8rem}
 figcaption{color:var(--soft);margin-top:.5rem;max-width:22rem}
 .story{border-left:2px solid var(--margin);padding:.2rem 0 .2rem 1.6rem;margin-bottom:2.8rem}
 .story h2{font-size:2rem}
@@ -282,7 +285,8 @@ function life(){
  const off=()=>box.classList.remove("on");box.onmouseover=on;box.onfocusin=on;box.addEventListener("focusin",on);box.addEventListener("focusout",off);box.onmouseleave=off;
  $("#q").oninput=e=>{const q=e.target.value.toLowerCase().trim();let n=0;$$(".row").forEach(r=>{const p=P(r.dataset.id),hit=[p.name,p.bornPlace,p.diedPlace,p.work].join(" ").toLowerCase().includes(q);r.hidden=!hit;n+=hit});$("#nohit").hidden=n>0;box.hidden=!n}}
 const storyHTML=s=>`<article class="story"><h2>${esc(s.title)}</h2>${s.by?`<p class="by">Told by ${esc(s.by)}</p>`:'<p class="by"></p>'}${(s.photos||[]).length?pics(s.photos):""}<div class="prose">${esc(s.text).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`)}</div>${(s.people||[]).map(P).filter(Boolean).length?`<p style="margin-top:1rem">About ${s.people.map(P).filter(Boolean).map(p=>`<a href="#/person/${esc(p.id)}">${esc(p.name)}</a>`).join(", ")}</p>`:""}${editing?`<button class="btn plain" data-story="${esc(s.id)}">Edit story</button>`:""}</article>`;
-const pics=a=>`<div class="pics" style="margin-bottom:1rem">${a.map(f=>`<figure><img src="${img(f.src)}" alt="${esc(f.caption||"Family photo")}">${f.caption?`<figcaption>${esc(f.caption)}</figcaption>`:""}</figure>`).join("")}</div>`;
+const pics=a=>`<div class="pics" style="margin-bottom:1rem">${a.map(f=>`<figure><button type="button" class="enl" title="View larger"><img src="${img(f.src)}" alt="${esc(f.caption||"Family photo")}"></button>${f.caption?`<figcaption>${esc(f.caption)}</figcaption>`:""}</figure>`).join("")}</div>`;
+addEventListener("click",e=>{const b=e.target.closest(".enl");if(!b)return;const i=b.querySelector("img");dlg.classList.add("wide");show(`<div class="pad"><button class="btn plain" data-close>Close</button><img class="full" src="${i.src}" alt="${esc(i.alt)}"></div>`)});
 const wireStories=()=>$$("[data-story]").forEach(b=>b.onclick=()=>editStory(D.stories.find(s=>s.id===b.dataset.story)));
 function stories(){$("#main").innerHTML=`<div class="head"><h1>Stories</h1>${editing?'<button class="btn" id="adds">Add story</button>':""}</div>`+(D.stories.map(storyHTML).join("")||`<p>No stories yet. ${editing?"Add the one everyone tells at dinner.":"Choose Edit to add the first one."}</p>`);
  if(editing)$("#adds").onclick=()=>editStory();wireStories()}
@@ -309,7 +313,7 @@ addEventListener("resize",()=>{const m=location.hash.match(/^#\/person\/(\w+)/),
 /* ---------- editing ---------- */
 $("#editbtn").onclick=()=>{editing=!editing;render()};
 $("#addp").onclick=()=>editPerson();$("#savebtn").onclick=saveDialog;$("#settings").onclick=settings;
-const dlg=$("#dlg"),show=h=>{dlg.innerHTML=h;dlg.showModal();dlg.scrollTop=0;dlg.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>dlg.close())};
+const dlg=$("#dlg");dlg.addEventListener("close",()=>dlg.classList.remove("wide"));const show=h=>{dlg.innerHTML=h;dlg.showModal();dlg.scrollTop=0;dlg.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>dlg.close())};
 const touch=()=>{dirty=true;render()};
 const fld=(id,l,v,h="")=>`<div class="f"><label for="${id}">${l}</label><input type="text" id="${id}" value="${esc(v)}">${h?`<small>${h}</small>`:""}</div>`;
 const opts=(list,sel)=>`<option value="">None</option>`+list.map(q=>`<option value="${esc(q.id)}"${q.id===sel?" selected":""}>${esc(q.name)}${years(q)?" ("+esc(years(q))+")":""}</option>`).join("");
