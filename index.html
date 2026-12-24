@@ -233,7 +233,10 @@ function layout(){
   let o=m;if(m.length>2){const hub=m.reduce((a,b)=>spouses(b).length>spouses(a).length?b:a),rest=m.filter(x=>x!==hub).sort(by);o=[rest[0],hub,...rest.slice(1)]}
   const g={m:o,row:gen.get(s.id),w:o.length*CW+(o.length-1)*CG,x:0};groups.push(g);o.forEach((p,i)=>grp.set(p.id,{g,i}))}
  const cx=id=>{const{g,i}=grp.get(id);return g.x+i*(CW+CG)+CW/2},off=id=>grp.get(id).i*(CW+CG)+CW/2;
- const ax=p=>{const a=parents(p);return a.reduce((s,q)=>s+cx(q.id),0)/a.length};
+ const apart=(a,b)=>{const A=grp.get(a.id),B=grp.get(b.id);return A.g===B.g&&Math.abs(A.i-B.i)>1};
+ const far=(a,b)=>spouses(b).length>spouses(a).length?[a,b]:[b,a];
+ const ax=p=>{const a=parents(p);if(a.length===2&&apart(a[0],a[1])){const[f,h]=far(a[0],a[1]);return cx(f.id)+(cx(h.id)<cx(f.id)?-1:1)*(CW+CG)/2}return a.reduce((s,q)=>s+cx(q.id),0)/a.length};
+ const lane=p=>{const a=parents(p);if(!a.length)return 0;const g=grp.get(a[0].id).g,k=x=>parents(x).map(q=>q.id).sort().join(),u=[...new Map(g.m.flatMap(kids).map(c=>[k(c),ax(c)]))].sort((x,y)=>x[1]-y[1]).map(x=>x[0]);return u.length>1?(u.indexOf(k(p))-(u.length-1)/2)*10:0};
  const seen=new Set(),visit=g=>{if(seen.has(g))return;seen.add(g);(rows[g.row]??=[]).push(g);g.m.forEach(p=>parents(p).forEach(q=>visit(grp.get(q.id).g)));g.m.forEach(p=>kids(p).forEach(q=>visit(grp.get(q.id).g)))};
  [...groups].sort((a,b)=>b.row-a.row).forEach(visit);for(let i=0;i<rows.length;i++)rows[i]??=[];
  const pack=(row,want)=>{let o=0;const b=[];row.forEach((g,i)=>{const[d,w]=want(g);b.push({s:(d-o)*w,w,n:[[g,o]]});o+=g.w+GG;while(b.length>1&&b.at(-2).s/b.at(-2).w>b.at(-1).s/b.at(-1).w){const z=b.pop(),y=b.at(-1);y.s+=z.s;y.w+=z.w;y.n.push(...z.n)}});b.forEach(k=>k.n.forEach(([g,q])=>g.x=k.s/k.w+q))};
@@ -243,7 +246,7 @@ function layout(){
  rows.forEach(r=>pack(r,()=>[0,1]));settle();
  for(let i=0;i<3;i++){rows.forEach(r=>{const k=new Map(r.map(g=>{const u=mean(up(g));return[g,[u?g.m.filter(p=>parents(p).length).reduce((s,p,_,a)=>s+ax(p)/a.length,0):g.x+g.w/2,Math.min(...g.m.filter(p=>!u||parents(p).length).map(p=>yr(p.born)??9999))]]}));r.sort((a,b)=>Math.abs(k.get(a)[0]-k.get(b)[0])>1?k.get(a)[0]-k.get(b)[0]:k.get(a)[1]-k.get(b)[1])});settle()}
  const min=Math.min(...groups.map(g=>g.x));groups.forEach(g=>g.x-=min);
- return{groups,rows,cx,ax,y:id=>grp.get(id).g.row*RH,W:Math.max(...groups.map(g=>g.x+g.w)),H:(rows.length-1)*RH+CH}}
+ return{groups,rows,cx,ax,apart,far,lane,y:id=>grp.get(id).g.row*RH,W:Math.max(...groups.map(g=>g.x+g.w)),H:(rows.length-1)*RH+CH}}
 function route(a,b){const prev=new Map([[a,null]]),q=[a];for(const id of q){if(id===b)break;const p=P(id);for(const n of[...parents(p),...kids(p),...spouses(p)])if(!prev.has(n.id)){prev.set(n.id,id);q.push(n.id)}}if(!prev.has(b))return null;const o=[];for(let x=b;x;x=prev.get(x))o.unshift(x);return o}
 function kinship(path){const n=path.length-1,step=(a,b)=>(P(a).parents||[]).includes(b);let[a,b]=[path[0],path[n]];const down=path.every((x,i)=>!i||step(x,path[i-1])),upw=path.every((x,i)=>!i||step(path[i-1],x));
  if(upw&&!down)[a,b]=[b,a];if(!n)return"That’s the same person twice.";if(!down&&!upw)return`${P(a).name} and ${P(b).name} are ${n} ${n>1?"steps":"step"} apart in the tree.`;
@@ -252,14 +255,15 @@ function tree(){
  const L=layout(),list=[...D.people].sort((a,b)=>a.name.localeCompare(b.name));trace=trace.map(x=>P(x)?x:"");
  $("#main").innerHTML=top0()+`<div class="tools"><div><label for="ta">Trace a line from</label><select id="ta">${opts(list,trace[0])}</select></div><div><label for="tb">To</label><select id="tb">${opts(list,trace[1])}</select></div><div class="zoom"><button class="btn plain" id="zo" aria-label="Zoom out">−</button><button class="btn plain" id="zf">Fit</button><button class="btn plain" id="zi" aria-label="Zoom in">+</button></div></div><p id="kin" role="status"></p>
  <div class="wood" id="wood" tabindex="0" role="region" aria-label="Family tree"><div class="plot" style="width:${L.W}px;height:${L.H}px"><svg width="${L.W}" height="${L.H}" aria-hidden="true"><path id="wl"/><path id="wt"/></svg>${L.rows.flat().flatMap(g=>g.m).map(p=>`<a class="leaf" href="#/person/${esc(p.id)}" data-id="${esc(p.id)}" style="left:${L.cx(p.id)-CW/2}px;top:${L.y(p.id)}px"><b>${esc(p.name)}</b><small>${esc(years(p))}</small></a>`).join("")}</div></div>`;
- const elbow=(x,p)=>{const c=L.cx(p.id),b=L.y(p.id)-(RH-CH)/2,a=parents(p),from=a.length>1?L.y(a[0].id)+CH/2:L.y(a[0].id)+CH;return`M${x} ${from}V${b}H${c}V${L.y(p.id)}`};let d="";
- for(const p of D.people){if(parents(p).length)d+=elbow(L.ax(p),p);for(const s of spouses(p))if(p.id<s.id)d+=`M${L.cx(p.id)} ${L.y(p.id)+CH/2}H${L.cx(s.id)}`}
+ const elbow=(x,p)=>{const c=L.cx(p.id),b=L.y(p.id)-(RH-CH)/2+L.lane(p),a=parents(p),from=a.length>1&&L.apart(a[0],a[1])?L.y(a[0].id)-11:a.length>1?L.y(a[0].id)+CH/2:L.y(a[0].id)+CH;return`M${x} ${from}V${b}H${c}V${L.y(p.id)}`};const wed=(p,s)=>{if(!L.apart(p,s))return`M${L.cx(p.id)} ${L.y(p.id)+CH/2}H${L.cx(s.id)}`;const[f,h]=L.far(p,s),x=L.cx(h.id)+(L.cx(f.id)>L.cx(h.id)?1:-1)*CW/3,y=L.y(p.id);return`M${x} ${y}V${y-11}H${L.cx(f.id)}V${y}`};
+ const toKid=(p,k)=>{const a=parents(k);if(a.length<2)return"";if(!L.apart(a[0],a[1]))return`M${L.cx(p.id)} ${L.y(p.id)+CH/2}H${L.ax(k)}`;const[f,h]=L.far(a[0],a[1]),y=L.y(p.id),x=p===f?L.cx(f.id):L.cx(h.id)+(L.cx(f.id)>L.cx(h.id)?1:-1)*CW/3;return`M${x} ${y}V${y-11}H${L.ax(k)}`};let d="";
+ for(const p of D.people){if(parents(p).length)d+=elbow(L.ax(p),p);for(const s of spouses(p))if(p.id<s.id)d+=wed(p,s)}
  $("#wl").setAttribute("d",d);
  const w=$("#wood"),plot=$(".plot"),fit=()=>Math.min(1,(w.clientWidth-42)/L.W),setZ=z=>{zoom=z;plot.style.zoom=z||Math.max(.72,fit())},cur=()=>+plot.style.zoom;
  setZ(zoom);$("#zf").onclick=()=>{zoom=0;plot.style.zoom=fit()};$("#zi").onclick=()=>setZ(Math.min(2,cur()*1.2));$("#zo").onclick=()=>setZ(Math.max(.2,cur()/1.2));
  w.scrollLeft=(w.scrollWidth-w.clientWidth)/2;
  const draw=()=>{const[a,b]=trace,path=a&&b?route(a,b):null;w.classList.toggle("on",!!path);$("#kin").textContent=a&&b?(path?kinship(path):"No connection between them is recorded yet."):"";$$(".leaf").forEach(n=>n.classList.toggle("hit",!!path?.includes(n.dataset.id)));
-  let t="";(path||[]).forEach((x,i)=>{if(!i)return;let p=P(path[i-1]),q=P(x);if((p.parents||[]).includes(q.id))[p,q]=[q,p];if((q.parents||[]).includes(p.id)){if(parents(q).length>1)t+=`M${L.cx(p.id)} ${L.y(p.id)+CH/2}H${L.ax(q)}`;t+=elbow(L.ax(q),q)}else t+=`M${L.cx(p.id)} ${L.y(p.id)+CH/2}H${L.cx(q.id)}`});$("#wt").setAttribute("d",t)};
+  let t="";(path||[]).forEach((x,i)=>{if(!i)return;let p=P(path[i-1]),q=P(x);if((p.parents||[]).includes(q.id))[p,q]=[q,p];if((q.parents||[]).includes(p.id)){t+=toKid(p,q);t+=elbow(L.ax(q),q)}else t+=wed(p,q)});$("#wt").setAttribute("d",t)};
  $("#ta").onchange=e=>{trace[0]=e.target.value;draw()};$("#tb").onchange=e=>{trace[1]=e.target.value;draw()};draw()}
 function life(){
  const all=[...D.people].sort(by),dated=all.filter(p=>yr(p.born)),un=all.filter(p=>!yr(p.born)),now=new Date().getFullYear();
