@@ -304,7 +304,7 @@ function tree(){
  for(const p of list){if(parents(p).length)d+=elbow(L.ax(p),p);for(const s of spouses(p))if(p.id<s.id)d+=wed(p,s)}
  $("#wl").setAttribute("d",d);
  const w=$("#wood"),plot=$(".plot"),fit=()=>Math.min(1,(w.clientWidth-42)/L.W),setZ=z=>{zoom=z;plot.style.zoom=z||Math.max(.72,fit())},cur=()=>+plot.style.zoom;
- setZ(zoom);$("#zf").onclick=()=>{zoom=0;plot.style.zoom=fit()};$("#zi").onclick=()=>setZ(Math.min(2,cur()*1.2));$("#zo").onclick=()=>setZ(Math.max(.2,cur()/1.2));
+ setZ(zoom);const keep=z=>{const o=cur(),x=(w.scrollLeft+w.clientWidth/2-20)/o;setZ(z);w.scrollLeft=x*cur()+20-w.clientWidth/2};$("#zf").onclick=()=>{zoom=0;plot.style.zoom=fit()};$("#zi").onclick=()=>keep(Math.min(2,cur()*1.2));$("#zo").onclick=()=>keep(Math.max(.1,cur()/1.2));
  const last=L.rows.at(-1);w.scrollLeft=(last[0].x+last.at(-1).x+last.at(-1).w)/2*cur()+20-w.clientWidth/2;
  const draw=()=>{const[a,b]=trace,path=a&&b?route(a,b):null;w.classList.toggle("on",!!path);$("#kin").textContent=a&&b?(path?kinship(path):"No connection between them is recorded yet."):"";$$(".leaf").forEach(n=>n.classList.toggle("hit",!!path?.includes(n.dataset.id)));
   let t="";(path&&path.every(x=>L.grp.has(x))?path:[]).forEach((x,i)=>{if(!i)return;let p=P(path[i-1]),q=P(x);if((p.parents||[]).includes(q.id))[p,q]=[q,p];if((q.parents||[]).includes(p.id)){t+=toKid(p,q);t+=elbow(L.ax(q),q)}else t+=wed(p,q)});$("#wt").setAttribute("d",t)};
