@@ -407,7 +407,7 @@ function block(ids,edge={}){
   for(const p of comp){const g=gen.get(p.id),go=(q,d)=>{if(!gen.has(q.id)){gen.set(q.id,g+d);comp.push(q)}};spouses(p).forEach(q=>go(q,0));parents(p).forEach(q=>go(q,-1));kids(p).forEach(q=>go(q,1))}
   const lo=Math.min(...comp.map(p=>gen.get(p.id)));comp.forEach(p=>gen.set(p.id,gen.get(p.id)-lo))}
  for(const s of people){if(grp.has(s.id))continue;const m=[s],seen=new Set([s.id]);for(const p of m)spouses(p).forEach(q=>{if(!seen.has(q.id)&&gen.get(q.id)===gen.get(s.id)){seen.add(q.id);m.push(q)}});
-  let o=m;if(m.length>2){const hub=m.reduce((a,b)=>spouses(b).length>spouses(a).length?b:a),near=new Set(spouses(hub).map(q=>q.id)),rest=m.filter(x=>x!==hub).sort((a,b)=>near.has(b.id)-near.has(a.id)||by(a,b));o=[rest[0],hub,...rest.slice(1)]}
+  let o=m;if(m.length>2){const hub=m.reduce((a,b)=>spouses(b).length>spouses(a).length?b:a),near=new Set(spouses(hub).map(q=>q.id)),rest=m.filter(x=>x!==hub).sort((a,b)=>near.has(b.id)-near.has(a.id)||(near.has(a.id)?0:(kids(b).length>0)-(kids(a).length>0))||by(a,b));o=[rest[0],hub,...rest.slice(1)]}
   const g={m:o,row:gen.get(s.id),w:o.length*CW+(o.length-1)*CG,x:0};groups.push(g);o.forEach((p,i)=>grp.set(p.id,{g,i}))}
  const cx=id=>{const{g,i}=grp.get(id);return g.x+i*(CW+CG)+CW/2},off=id=>grp.get(id).i*(CW+CG)+CW/2;
  const apart=(a,b)=>{const A=grp.get(a.id),B=grp.get(b.id);return A.g===B.g&&Math.abs(A.i-B.i)>1};
