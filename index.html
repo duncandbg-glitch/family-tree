@@ -256,22 +256,46 @@ main{padding:1.6rem 1.1rem 6rem}.bar{padding:.6rem 1.1rem .3rem;gap:.1rem 1.4rem
 @media print{body.printing{background:#fff}body.printing main{padding:0;margin:0;max-width:none}body.printing main>*:not(.sheets){display:none!important}
 body.printing .sheets{display:block;margin:0}body.printing .sheet{border:0;break-after:page;break-inside:avoid;width:var(--pw);height:calc(var(--ph) - 2px)}body.printing .sheet:last-child{break-after:auto}body.printing .sheet>svg{width:100%;height:100%}}
 
+/* two doors */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#doors{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:1fr 1fr;position:relative}
+.door{display:grid;place-items:center;padding:2rem;text-decoration:none;color:var(--ink)}.da{background:#24493f}.dc{background:#6d4a73}
+.plaque{display:grid;justify-items:center;gap:1.1rem;background:#fbfdfc;width:min(24rem,100%);height:min(33rem,72svh);padding:2.2rem 1.6rem 1.5rem;grid-template-rows:minmax(0,1fr) auto;outline:2px solid #e3bd5b;outline-offset:9px;transition:outline-offset .18s}
+.plaque b{font:400 clamp(2.2rem,4vw,3.2rem)/1 var(--display)}.mark{display:grid;place-items:center;min-height:0;width:100%;height:100%}.mark img,.mark svg{display:block;width:100%;height:100%;object-fit:contain;min-height:0}
+@media(hover:hover){.door:hover .plaque{outline-offset:4px}.door:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}}
+.door:focus-visible{outline:0;box-shadow:none}.door:focus-visible .plaque{outline:5px solid #e3bd5b}
+.bothp{position:absolute;left:0;right:0;bottom:1.6rem;margin:0;text-align:center;pointer-events:none}.bothp .btn{pointer-events:auto}
+.plate .mark{height:min(17rem,34svh);margin:0 0 1.2rem}.plate .mark:empty{display:none}.plate h1{text-align:center;font-size:2.6rem}.plate #gatemsg{text-align:center}.oth{margin:1.3rem 0 0;text-align:center;color:var(--soft)}
+body.capt{--cloth:#6d4a73;--cloth2:#553859;--paper:#f4f0f5;--rule:#d3c6d6}body.capt .leaf{background:#efe5f1;border-color:#a78bac}body.capt .btn.plain:not([aria-pressed=true]):hover,body.capt .hub a:hover,body.capt .steps a:hover,body.capt .opt:not(:disabled):hover{background:#eadfec}
+body.capt .views .btn[aria-pressed=true]{background:var(--cloth);border-color:var(--cloth)}
+#gate[hidden],#doors[hidden]{display:none}
+@media(max-width:760px){#doors{grid-template-columns:1fr;grid-template-rows:1fr 1fr auto}.door{padding:1.3rem}.plaque{width:min(17rem,100%);height:min(17rem,36svh);padding:1rem 1rem .8rem;gap:.5rem;outline-offset:6px}.plaque b{font-size:1.9rem}.bothp{position:static;background:#553859;padding:.8rem}}
+@media(prefers-reduced-motion:reduce){.plaque{transition:none}}
+
+body.capt .nc:not(.no){background:#efe5f1;border-color:#a78bac}body.capt .close path{stroke:#9d86a2}
+@media(min-width:761px){.wood{max-height:82vh}}
+@media print{.wood{max-height:none}}
+
 </style>
 </head>
 <body>
-<div id="gate"><div class="plate">
-<h1>Family album</h1>
+<div id="doors" hidden><h1 class="vh">Family album: choose a side</h1>
+<a class="door da" data-to="gilchrist"><span class="plaque"><span class="mark" data-mark="a"></span><b>Gilchrist</b></span></a>
+<a class="door dc" data-to="captain"><span class="plaque"><span class="mark" data-mark="b"></span><b>Captain</b></span></a>
+<p class="bothp"><button class="btn plain" id="whole">See both families together</button></p></div>
+<div id="gate" hidden><div class="plate"><div class="mark" id="gmark"></div>
+<h1 id="gname">Family album</h1>
 <p id="gatemsg">This album is private. Enter the family password to open it.</p>
 <form id="unlock">
 <label for="pw">Family password</label>
-<input type="password" id="pw" autocomplete="current-password" required autofocus>
+<input type="password" id="pw" autocomplete="current-password" required>
 <label class="show"><input type="checkbox" id="showpw"> Show password</label>
 <button class="btn" id="open">Open album</button>
 <p class="err" id="gerr" role="alert"></p>
-</form><noscript>This page needs JavaScript turned on to open the album.</noscript></div></div>
+</form><p class="oth" id="goth"></p></div></div><noscript>This page needs JavaScript turned on to open the album.</noscript>
 <div id="app" hidden>
 <header class="top"><div class="bar"><a class="name" href="#/" id="sitename"></a>
-<nav aria-label="Main"><a href="#/" data-v="tree">Tree</a><a href="#/lifelines" data-v="life">Lifelines</a><a href="#/explore" data-v="explore">Explore</a><span id="storynav"></span><button id="editbtn" aria-pressed="false">Edit</button><button id="lock">Lock</button></nav></div></header>
+<nav aria-label="Main"><a href="#/" data-v="tree">Tree</a><a href="#/lifelines" data-v="life">Lifelines</a><a href="#/explore" data-v="explore">Explore</a><span id="storynav"></span><button id="editbtn" aria-pressed="false">Edit</button><a id="swap" hidden></a><button id="lock">Lock</button></nav></div></header>
 <main id="main" tabindex="-1" style="outline:0"></main>
 <div class="savebar" id="savebar" hidden><div><span id="savemsg" role="status"></span><button class="btn plain" id="settings">Album settings</button><button class="btn plain" id="addp">Add person</button><button class="btn plain" id="savebtn">Save album</button></div></div>
 </div>
@@ -281,7 +305,31 @@ body.printing .sheets{display:block;margin:0}body.printing .sheet{border:0;break
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>[...crypto.getRandomValues(new Uint8Array(6))].map(b=>b.toString(16).padStart(2,"0")).join("");
-const ITER=600000;let D=null,PW="",dirty=false,editing=false;
+const ITER=600000;let D=null,FULL=null,PW="",dirty=false,editing=false;
+/* ---------- two versions of one album: each side has its own address, entry screen and look ---------- */
+const NAME={a:"Gilchrist",b:"Captain"},DIR={a:"gilchrist",b:"captain"},pathSide=()=>{const m=location.pathname.match(/\/(gilchrist|captain)\/(?:index\.html)?$/);return m?m[1]==="captain"?"b":"a":""};
+let SIDE=pathSide();const ROOT=SIDE?"../":"";
+const band=(d,o)=>`<path d="${d}" stroke="#1d2c44" stroke-width="42"/><path d="${d}" stroke="#fbfdfc" stroke-width="35"/><path d="${d}" stroke="#1d2c44" stroke-width="22"/><path d="${d}" stroke="#fbfdfc" stroke-width="18.4"/><path d="${d}" stroke="#1d2c44" stroke-width="8"/><path d="${d}" stroke="#fbfdfc" stroke-width="4.6"/>`;
+const RIVERS=`<svg viewBox="0 0 240 240" role="img" aria-label="Three rivers meeting"><defs><clipPath id="rv"><ellipse cx="120" cy="120" rx="97" ry="107"/></clipPath></defs><g fill="none"><g clip-path="url(#rv)">${band("M196 250C188 206 206 176 168 152S132 128 118 118")}${band("M240 -14C196 34 186 74 132 106S52 122 -8 176")}</g><g stroke="#1d2c44"><ellipse cx="120" cy="120" rx="98" ry="108" stroke-width="3.4"/><ellipse cx="120" cy="120" rx="106" ry="116" stroke-width="1.4"/></g></g></svg>`;
+const mark=k=>k==="a"?`<img src="${ROOT}arms.png" alt="Gilchrist coat of arms, with the motto Fide et Fiducia" width="820" height="944">`:k==="b"?RIVERS:"";
+function look(k){document.body.classList.toggle("capt",k==="b");$("meta[name=theme-color]").content=k==="b"?"#6d4a73":"#24493f"}
+function gate(k){SIDE=k;look(k);$("#doors").hidden=true;$("#gate").hidden=false;$("#gmark").innerHTML=mark(k);$("#gname").textContent=k?`The ${NAME[k]} family`:"Both families";document.title=$("#gname").textContent;const o=k==="a"?"b":"a";$("#goth").innerHTML=k?`Looking for the ${NAME[o]} side? <a href="${ROOT}${DIR[o]}/">Go there</a>`:`<a href="./">Choose one side</a>`;$("#pw").focus({preventScroll:true})}
+if(SIDE)gate(SIDE);else{$("#doors").hidden=false;$$("[data-mark]").forEach(n=>n.innerHTML=mark(n.dataset.mark));$$("[data-to]").forEach(a=>a.href=a.dataset.to+"/"+location.hash);$("#whole").onclick=()=>gate("")}
+/* D is what this version shows. FULL is the whole album; the people and stories in both are the same objects. */
+const LISTS=["people","stories","mysteries","quiz","days"];let was={};
+function scope(F,k){if(!k||!F.split)return F;const s=F.split;D=F;const m=sides(),o=k==="a"?s.b:s.a,keep=new Set(F.people.filter(p=>[k,"j",undefined].includes(m.get(p.id))||p.id===o).map(p=>p.id)),some=x=>(x.people||[]).some(i=>keep.has(i)&&i!==o);
+ const d={...F,split:undefined,sideKey:k,home:(j=>j[(j.length-1)>>1]?.id)(F.people.filter(p=>m.get(p.id)==="j").sort(by)),title:s[k+"Title"]||s[k+"Name"]+" family tree",intro:s[k+"Intro"]||"",people:F.people.filter(p=>keep.has(p.id)),stories:F.stories.filter(x=>storySide(x)===k),mysteries:F.mysteries?.filter(x=>(x.side||"a")===k),quiz:F.quiz?.filter(x=>keep.has(x.who)&&x.who!==o),days:F.days?.filter(some)};
+ if(F.map){const ev=(F.map.events||[]).filter(some),jr=(F.map.journeys||[]).filter(some),at=new Set([...ev.map(e=>e.at),...jr.flatMap(e=>[e.from,e.to])]),pt=[...at].map(i=>F.map.places[i]);d.map={...F.map,events:ev,journeys:jr,missing:k==="b"?F.map.missing:"",views:F.map.views.filter(([,b],i)=>i<2||pt.filter(p=>p.lon>b[0]&&p.lon<b[2]&&p.lat>b[1]&&p.lat<b[3]).length>2)}}
+ return d}
+/* fold the edits made in this version back into the whole album */
+function whole(){if(!FULL||D===FULL||!D.sideKey)return D;const gone=new Set();for(const l of LISTS){if(!D[l])continue;const now=new Set(D[l]),old=was[l]||new Set(),had=new Set(FULL[l]||[]);if(l==="people")old.forEach(p=>now.has(p)||gone.add(p.id));FULL[l]=[...(FULL[l]||[]).filter(x=>!old.has(x)||now.has(x)),...D[l].filter(x=>!had.has(x)).map(x=>l==="stories"&&!x.side?Object.assign(x,{side:D.sideKey}):x)]}
+ if(gone.size){for(const p of FULL.people){p.parents=(p.parents||[]).filter(i=>!gone.has(i));p.spouses=(p.spouses||[]).filter(i=>!gone.has(i))}for(const s of FULL.stories)s.people=(s.people||[]).filter(i=>!gone.has(i))}
+ FULL.split[D.sideKey+"Title"]=D.title;FULL.split[D.sideKey+"Intro"]=D.intro;return FULL}
+function open_(F,k){FULL=F;SIDE=k;D=scope(F,k);was=Object.fromEntries(LISTS.map(l=>[l,new Set(D[l]||[])]));look(D.sideKey);view=phone()?"near":"both";nearId="";zoom=0;trace=["",""];mapState=null;month=0;mside="";other="";seenQ=[];pr.kind="up";pr.who="";
+ const w=$("#swap"),o=k==="a"?"b":"a";w.hidden=!D.sideKey;if(D.sideKey){w.textContent=NAME[o]+" side";w.href=`../${DIR[o]}/`;w.onclick=e=>{e.preventDefault();history.pushState(null,"",w.href);open_(whole(),o);scrollTo(0,0);render()}}}
+/* links to someone this version leaves out must survive an edit */
+const hid=a=>FULL&&FULL!==D?(a||[]).filter(i=>!P(i)&&FULL.people.some(p=>p.id===i)):[];
+addEventListener("popstate",()=>{const k=pathSide();if(FULL&&D.sideKey&&k&&k!==SIDE){open_(whole(),k);render()}});
 /* ---------- encryption: PBKDF2-SHA256 then AES-256-GCM ---------- */
 const b64=u=>{let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
@@ -294,7 +342,7 @@ async function seal(obj,pw){const salt=crypto.getRandomValues(new Uint8Array(16)
  return "window.FAMILY_DATA="+JSON.stringify({v:1,iter:ITER,salt:b64(salt),iv:b64(iv),data:b64(c)})+";\n"}
 async function unseal(f,pw){const z=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(f.iv)},await key(pw,unb64(f.salt),f.iter,"decrypt"),unb64(f.data));
  return JSON.parse(new TextDecoder().decode(await pipe(new Uint8Array(z),new DecompressionStream("gzip"))))}
-const loaded=new Promise((ok,no)=>{const s=document.createElement("script");s.src="family-data.js?t="+Date.now();s.onload=ok;s.onerror=no;document.head.append(s)});
+const loaded=new Promise((ok,no)=>{const s=document.createElement("script");s.src=ROOT+"family-data.js?t="+Date.now();s.onload=ok;s.onerror=no;document.head.append(s)});
 loaded.catch(()=>{});
 $("#showpw").onchange=e=>$("#pw").type=e.target.checked?"text":"password";
 $("#unlock").onsubmit=async e=>{e.preventDefault();const b=$("#open"),er=$("#gerr");er.textContent="";b.disabled=true;b.textContent="Opening…";
@@ -302,7 +350,7 @@ $("#unlock").onsubmit=async e=>{e.preventDefault();const b=$("#open"),er=$("#ger
   try{await loaded}catch{throw Error("The file family-data.js is missing. Upload it next to index.html.")}
   if(!window.crypto?.subtle||!window.DecompressionStream)throw Error("This browser can’t open the album. Update it, and check the address starts with https.");
   try{D=await unseal(window.FAMILY_DATA,$("#pw").value)}catch{throw Error("That password didn’t open the album. Check for typos and capital letters.")}
-  PW=$("#pw").value;$("#pw").value="";$("#gate").hidden=true;$("#app").hidden=false;render();
+  PW=$("#pw").value;$("#pw").value="";$("#gate").hidden=true;$("#app").hidden=false;open_(D,SIDE);render();
  }catch(x){er.textContent=x.message}
  b.disabled=false;b.textContent="Open album"};
 $("#lock").onclick=()=>{if(dirty&&!confirm("You have changes that aren’t saved. Lock anyway and lose them?"))return;dirty=false;history.replaceState(null,"",location.pathname);location.reload()};
@@ -335,7 +383,7 @@ const storySide=s=>{const m=sides();return s.side||(s.people||[]).map(i=>m.get(i
 function render(){const h=location.hash,m=h.match(/^#\/person\/(\w+)/),p=m&&P(m[1]),nr=h.match(/^#\/tree\/(\w+)/);if(nr&&P(nr[1])){view="near";nearId=nr[1]}
  $("#sitename").textContent=D.title;document.title=p?p.name:D.title;
  const xm=h.match(/^#\/(explore|related|map|today|mysteries|quiz|print)(?:\/|$)/),xp=xm&&(!has[xm[1]]||has[xm[1]]())?xm[1]:"",two=sides().size>0,sv=h.match(/^#\/stories(?:\/([ab]))?$/),v=p?"":sv?"stories"+(two?"-"+(sv[1]||"a"):""):h==="#/lifelines"?"life":xp?"explore":"tree";mapOff();document.body.classList.remove("printing");$("#pagecss")?.remove();
- $("#storynav").innerHTML=two?["a","b"].map(k=>`<a href="#/stories/${k}" data-v="stories-${k}">${esc(sideName(k))} history</a>`).join(""):`<a href="#/stories" data-v="stories">Stories</a>`;
+ $("#storynav").innerHTML=D.sideKey?`<a href="#/stories" data-v="stories">History</a>`:two?["a","b"].map(k=>`<a href="#/stories/${k}" data-v="stories-${k}">${esc(sideName(k))} history</a>`).join(""):`<a href="#/stories" data-v="stories">Stories</a>`;
  $$("nav a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.v===v));
  $("#savebar").hidden=!editing&&!dirty;$("#savemsg").textContent=dirty?"Your changes aren’t saved yet.":"You’re editing. Open anyone to change their page.";
  $("#editbtn").textContent=editing?"Done editing":"Edit";$("#editbtn").setAttribute("aria-pressed",editing);
@@ -344,7 +392,8 @@ addEventListener("hashchange",()=>{if(D){const was=$(".close"),y=scrollY;render(
 const top0=()=>(D.sample?`<p class="note">These people are invented, to show how the album works. To begin your own, choose Edit, then Album settings, then “Remove the sample family.”</p>`:"")+`<div class="intro one"><div><h1>${esc(D.title)}</h1><p>${esc(D.intro)}</p></div></div>`+(D.people.length?dayBar():"");
 function empty(){$("#main").innerHTML=top0()+`<p>No one is here yet. Add the person you know best, then add their parents and children from their page.</p><button class="btn" id="first">Add the first person</button>`;$("#first").onclick=()=>{editing=true;render();editPerson()}}
 /* ---------- combined tree: one row per generation, partners side by side ---------- */
-const CW=138,CH=78,CG=16,GG=30,RH=134;let zoom=0,trace=["",""],view=matchMedia("(max-width:760px),(pointer:coarse) and (max-height:500px)").matches?"near":"both",nearId="";
+const phone=()=>matchMedia("(max-width:760px),(pointer:coarse) and (max-height:500px)").matches;
+const CW=138,CH=78,CG=16,GG=30,RH=134;let zoom=0,trace=["",""],view="both",nearId="";
 function block(ids,edge={}){
  const S=new Set(ids),people=D.people.filter(p=>S.has(p.id)),inn=q=>S.has(q.id),parents=p=>rel.par(p).filter(inn),spouses=p=>rel.sp(p).filter(inn),kids=p=>rel.kid(p).filter(inn);
  const gen=new Map(),grp=new Map(),groups=[],rows=[];
@@ -392,13 +441,13 @@ const views=()=>`<div class="views" role="group" aria-label="Which part to show"
 const wireViews=()=>$$("[data-view]").forEach(b=>b.onclick=()=>{view=b.dataset.view;zoom=0;if(view!=="near"&&location.hash.startsWith("#/tree/"))history.replaceState(null,"","#/");tree()});
 /* one person with parents, grandparents, partners, brothers and sisters, and children; tap anyone to move there */
 function near(){
- const M=sides(),mid=a=>a[Math.floor((a.length-1)/2)],p=P(nearId)||mid(D.people.filter(q=>M.get(q.id)==="j").sort(by))||D.people.find(q=>q.parents?.length)||D.people[0];nearId=p.id;
+ const M=sides(),mid=a=>a[Math.floor((a.length-1)/2)],p=P(nearId)||mid(D.people.filter(q=>M.get(q.id)==="j").sort(by))||P(D.home)||D.people.find(q=>q.parents?.length)||D.people[0];nearId=p.id;
  const ord=(a,b)=>(M.get(a.id)==="b")-(M.get(b.id)==="b"),pa=parents(p).sort(ord),sp=spouses(p),ch=kids(p),si=sibs(p);
- const c=(q,x="")=>`<a class="nc s${M.get(q.id)||"a"}${/\S{11}/.test(q.name)?" wide":""}" lang="en" href="#/${x||"tree"}/${esc(q.id)}" data-id="${esc(q.id)}"><b>${esc(q.name)}</b><small>${esc(years(q))}</small></a>`,no='<span class="nc no">Not recorded</span>';
+ const c=(q,x="")=>`<a class="nc s${M.get(q.id)||"a"}${/\S{11}/.test(q.name)?" wide":""}" lang="en" href="#/${x||"tree"}/${esc(q.id)}" data-id="${esc(q.id)}"><b>${esc(q.name)}</b><small>${esc(years(q))}</small></a>`,blank=q=>`<span class="nc no">${hid(q?.parents).length?"On the "+NAME[D.sideKey==="a"?"b":"a"]+" side":"Not recorded"}</span>`;
  const slots=pa.length?[pa[0],pa[1]]:[],gp=slots.map(q=>q?parents(q).sort(ord):[]),many=(t,a)=>a.length?`<h2>${t}</h2><div class="many">${a.map(q=>c(q)).join("")}</div>`:"";
  $("#main").innerHTML=top0()+`<div class="tools near"><div><label for="who">Find someone</label><select id="who">${opts([...D.people].sort((a,b)=>a.name.localeCompare(b.name)),p.id)}</select></div>${views()}</div>
  <p class="hint2">Choose anyone to move the tree to them.</p>
- <div class="close"><svg aria-hidden="true"><path/></svg>${gp.some(g=>g.length)?`<div class="gen">${gp.map((g,i)=>slots[i]?`<div class="pair">${[g[0],g[1]].map(q=>q?c(q):no).join("")}</div>`:"<div></div>").join("")}</div><div class="gap"></div>`:""}${slots.length?`<div class="gen">${slots.map(q=>q?c(q):no).join("")}</div><div class="gap"></div>`:""}
+ <div class="close"><svg aria-hidden="true"><path/></svg>${gp.some(g=>g.length)?`<div class="gen">${gp.map((g,i)=>slots[i]?`<div class="pair">${[g[0],g[1]].map(q=>q?c(q):blank(slots[i])).join("")}</div>`:"<div></div>").join("")}</div><div class="gap"></div>`:""}${slots.length?`<div class="gen">${slots.map(q=>q?c(q):blank(p)).join("")}</div><div class="gap"></div>`:""}
  <div class="focus">${c(p,"person").replace("</a>",'<small style="text-decoration:underline">Open their page</small></a>')}</div>
  ${many(sp.length>1?"Partners":"Partner",sp)}${many("Brothers and sisters",si)}${many("Children",ch)}</div>`;
  const box=$(".close"),draw=()=>{const o=box.getBoundingClientRect(),at=id=>{const e=box.querySelector(`[data-id="${CSS.escape(id)}"]`)?.getBoundingClientRect();return e&&{x:e.left-o.left+e.width/2-1,t:e.top-o.top-1,b:e.bottom-o.top-1}};let d="";
@@ -427,7 +476,7 @@ function tree(){
  let pz=null;const two=e=>{const[a,b]=e.touches,r=w.getBoundingClientRect();return{d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),x:(a.clientX+b.clientX)/2-r.left,y:(a.clientY+b.clientY)/2-r.top}};
  w.addEventListener("touchstart",e=>{pz=e.touches.length===2?{...two(e),z:cur()}:null},{passive:true});w.addEventListener("touchmove",e=>{if(!pz||e.touches.length!==2)return;e.preventDefault();const n=two(e);keep(Math.min(2,Math.max(.1,pz.z*n.d/pz.d)),n.x,n.y)},{passive:false});w.addEventListener("touchend",()=>pz=null);w.addEventListener("gesturestart",e=>e.preventDefault());
  $("#zf").onclick=()=>{zoom=0;plot.style.zoom=fit()};$("#zi").onclick=()=>keep(Math.min(2,cur()*1.2));$("#zo").onclick=()=>keep(Math.max(.1,cur()/1.2));
- const end=L.rows.at(-1),jn=end.filter(g=>g.m.some(p=>L.m.get(p.id)==="j")),last=jn.length?jn:end;w.scrollLeft=(last[0].x+last.at(-1).x+last.at(-1).w)/2*cur()+pad-w.clientWidth/2;w.scrollTop=w.scrollHeight;
+ const end=L.rows.at(-1),jn=L.rows.flat().filter(g=>g.m.some(p=>L.m.get(p.id)==="j"||p.id===D.home)),last=jn.length?jn:end;w.scrollLeft=(last[0].x+last.at(-1).x+last.at(-1).w)/2*cur()+pad-w.clientWidth/2;w.scrollTop=w.scrollHeight;
  const draw=()=>{const[a,b]=trace,path=a&&b?route(a,b):null;w.classList.toggle("on",!!path);$("#kin").textContent=a&&b?(path?kinship(path):"No connection between them is recorded yet."):"";$$(".leaf").forEach(n=>n.classList.toggle("hit",!!path?.includes(n.dataset.id)));
   let t="";(path&&path.every(x=>L.grp.has(x))?path:[]).forEach((x,i)=>{if(!i)return;let p=P(path[i-1]),q=P(x);if((p.parents||[]).includes(q.id))[p,q]=[q,p];if((q.parents||[]).includes(p.id)){t+=toKid(p,q);t+=elbow(L.ax(q),q)}else t+=wed(p,q)});$("#wt").setAttribute("d",t)};
  wireViews();
@@ -454,14 +503,14 @@ const storyHTML=s=>`<article class="story" data-id="${esc(s.id)}" tabindex="-1">
 const pics=a=>`<div class="pics" style="margin-bottom:1rem">${a.map(f=>`<figure><button type="button" class="enl" title="View larger"><img src="${img(f.src)}" alt="${esc(f.caption||"Family photo")}"></button>${f.caption?`<figcaption>${esc(f.caption)}</figcaption>`:""}</figure>`).join("")}</div>`;
 addEventListener("click",e=>{const b=e.target.closest(".enl");if(!b)return;const i=b.querySelector("img");dlg.classList.add("wide");show(`<div class="pad"><button class="btn plain" data-close>Close</button><img class="full" src="${i.src}" alt="${esc(i.alt)}"></div>`)});
 const wireStories=()=>$$("[data-story]").forEach(b=>b.onclick=()=>editStory(D.stories.find(s=>s.id===b.dataset.story)));
-function stories(k){const list=D.stories.filter(s=>!k||storySide(s)===k),name=k?sideName(k)+" family history":"Stories",intro=k&&D.split[k+"Intro"];
- $("#main").innerHTML=`<div class="head"><h1>${esc(name)}</h1>${editing?'<button class="btn" id="adds">Add story</button>':""}</div>${intro?`<p class="lead">${esc(intro)}</p>`:""}${list.length>3?`<ol class="toc">${list.map(s=>`<li><button class="link" data-jump="${esc(s.id)}">${esc(s.title)}</button></li>`).join("")}</ol>`:""}<div class="side-${k||"a"}">`+(list.map(storyHTML).join("")||`<p>No stories yet. ${editing?"Add the one everyone tells at dinner.":"Choose Edit to add the first one."}</p>`)+"</div>";
+function stories(k){const list=D.stories.filter(s=>!k||storySide(s)===k),name=k?sideName(k)+" family history":D.sideKey?NAME[D.sideKey]+" family history":"Stories",intro=k?D.split[k+"Intro"]:D.sideKey?D.intro:"";
+ $("#main").innerHTML=`<div class="head"><h1>${esc(name)}</h1>${editing?'<button class="btn" id="adds">Add story</button>':""}</div>${intro?`<p class="lead">${esc(intro)}</p>`:""}${list.length>3?`<ol class="toc">${list.map(s=>`<li><button class="link" data-jump="${esc(s.id)}">${esc(s.title)}</button></li>`).join("")}</ol>`:""}<div class="side-${k||D.sideKey||"a"}">`+(list.map(storyHTML).join("")||`<p>No stories yet. ${editing?"Add the one everyone tells at dinner.":"Choose Edit to add the first one."}</p>`)+"</div>";
  $$("[data-jump]").forEach(b=>b.onclick=()=>{const n=$$(".story").find(x=>x.dataset.id===b.dataset.jump);n.scrollIntoView();n.focus({preventScroll:true})});
  if(editing)$("#adds").onclick=()=>editStory(null,k);wireStories()}
 function person(p){
  const pa=parents(p),gp=[...new Set(pa.flatMap(parents))],sp=spouses(p),ch=kids(p),si=sibs(p),st=D.stories.filter(s=>(s.people||[]).includes(p.id));
  const fact=(t,d,pl)=>d||pl?`<dt>${t}</dt><dd>${esc([d,pl].filter(Boolean).join(", "))}</dd>`:"";
- const col=(t,a,me)=>`<div class="col"><h3>${t}</h3><div class="in">${(me?card(p,1):"")+a.map(q=>card(q)).join("")||'<span class="none">Not recorded</span>'}</div></div>`;
+ const col=(t,a,me)=>`<div class="col"><h3>${t}</h3><div class="in">${(me?card(p,1):"")+a.map(q=>card(q)).join("")||`<span class="none">${/arents/.test(t)&&(hid(p.parents).length||pa.some(q=>hid(q.parents).length))?"On the "+NAME[D.sideKey==="a"?"b":"a"]+" side":"Not recorded"}</span>`}</div></div>`;
  $("#main").innerHTML=`<div class="person">${face(p,"big")}<div><h1>${esc(p.name)}</h1><dl class="facts">${fact("Born",p.born,p.bornPlace)}${fact("Died",p.died,p.diedPlace)}${fact("Work",p.work)}</dl>${me&&P(me)&&me!==p.id&&related(me,p.id)?`<p class="youare">${esc(relSentence(me,p.id,true))}</p>`:""}<p style="margin:.6rem 0 0"><a href="#/tree/${esc(p.id)}">See them in the tree</a>, or <a href="#/related/${esc(p.id)}">how you’re related</a></p>
  ${editing?`<div class="acts"><button class="btn" id="ed">Edit this page</button>${pa.length<2?'<button class="btn plain" id="ap">Add parent</button>':""}<button class="btn plain" id="as">Add partner</button><button class="btn plain" id="ac">Add child</button></div>`:""}</div></div>
  <div class="kin"><svg aria-hidden="true"></svg>${col("Grandparents",gp)}${col("Parents",pa)}${col(sp.length?"With partner":"",sp,1)}${col("Children",ch)}</div>
@@ -569,7 +618,7 @@ function editMyst(x){const v=x||{people:[]},two=sides().size>0;
  show(`<form><h2>${x?"Edit question":"Add a question"}</h2>${fld("t","Question",v.title)}<div class="f"><label for="x">What’s known so far</label><textarea id="x">${esc(v.text)}</textarea></div><div class="f"><label for="lk">What would help</label><textarea id="lk" style="min-height:5rem">${esc(v.look)}</textarea></div><div class="f"><label for="an">Answer, once it’s solved</label><textarea id="an" style="min-height:5rem">${esc(v.answer)}</textarea></div>
  ${two?`<div class="f"><label for="sd">Side of the family</label><select id="sd">${["a","b"].map(k=>`<option value="${k}"${v.side===k?" selected":""}>${esc(sideName(k))}</option>`).join("")}</select></div>`:""}<div class="f"><label for="pz">Who it’s about</label><select id="pz">${opts(names(D.people),v.people?.[0])}</select></div>
  <p class="err" id="ferr" role="alert"></p><div class="foot"><button class="btn">${x?"Update question":"Add question"}</button><button type="button" class="btn plain" data-close>Cancel</button>${x?'<button type="button" class="btn danger" id="del">Delete question</button>':""}</div></form>`);
- dlg.querySelector("form").onsubmit=e=>{e.preventDefault();if(!$("#t").value.trim()){$("#ferr").textContent="Add the question first.";return}const n=x||{id:uid()},f=$("#pz").value;Object.assign(n,{title:$("#t").value.trim(),text:$("#x").value.trim(),look:$("#lk").value.trim(),answer:$("#an").value.trim(),side:$("#sd")?.value||"a",people:[...new Set([f,...(v.people||[]).slice(1)].filter(Boolean))]});if(!x)(D.mysteries??=[]).push(n);dlg.close();touch()};
+ dlg.querySelector("form").onsubmit=e=>{e.preventDefault();if(!$("#t").value.trim()){$("#ferr").textContent="Add the question first.";return}const n=x||{id:uid()},f=$("#pz").value;Object.assign(n,{title:$("#t").value.trim(),text:$("#x").value.trim(),look:$("#lk").value.trim(),answer:$("#an").value.trim(),side:$("#sd")?.value||D.sideKey||"a",people:[...new Set([f,...(v.people||[]).filter(i=>i!==v.people[0])].filter(Boolean))]});if(!x)(D.mysteries??=[]).push(n);dlg.close();touch()};
  if(x)$("#del").onclick=()=>{if(confirm("Delete this question?")){D.mysteries=D.mysteries.filter(y=>y!==x);dlg.close();touch()}}}
 /* ---------- quiz ---------- */
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};let seenQ=[];
@@ -639,7 +688,7 @@ const TXT=(x,y,t,px,o="")=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-s
 const COL={a:"#24493f",b:"#6d4a73",j:"#1d2c44"};
 function upChart(id,gens,W,H){const M=sides(),m=Math.min(W,H)*.045,head=Math.min(W,H)*.1,x0=m,y0=m+head,w=W-2*m,h=H-m-y0,p=P(id);
  const cols=Array.from({length:gens},(_,c)=>c<1?1.12:c<3?1.06:1),tot=cols.reduce((a,b)=>a+b),X=[x0];cols.forEach((c,i)=>X.push(X[i]+c/tot*w));let s="";const base=Math.min(W,H)/816*(gens>6?11:gens>5?11.5:13.5);
- const slot=(q,c,i)=>{const n=2**c,cell=h/n,y=y0+cell*(i+.5),cw=X[c+1]-X[c]-base*1.1,one=cell<base*2.7,fs=Math.min(base*(c?1:1.35),cell*(one?.68:.36)),col=q?COL[M.get(q.id)||"a"]:"#9fb1b4";
+ const slot=(q,c,i)=>{const n=2**c,cell=h/n,y=y0+cell*(i+.5),cw=X[c+1]-X[c]-base*1.1,one=cell<base*2.7,fs=Math.min(base*(c?1:1.35),cell*(one?.68:.36)),col=q?COL[M.get(q.id)||D.sideKey||"a"]:"#9fb1b4";
   s+=`<path d="M${X[c]} ${y}H${X[c+1]-(c<gens-1?base*.55:0)}" stroke="${col}" stroke-width="${q?1.2:.7}"/>`;
   if(q){const yt=years(q),pl=!one&&c<4&&cell>base*5&&q.bornPlace?q.bornPlace:"",nm=one&&yt?q.name+"  "+yt:q.name;let f=fs;const W0=wide(nm,f);if(W0>cw)f*=cw/W0;
    if(one&&yt){const nw=wide(q.name,f);s+=TXT(X[c]+1,y-f*.3,q.name,f,'font-weight="700"')+TXT(X[c]+1+nw+f*.5,y-f*.3,yt,f*.92,'fill="#506078"')}else{s+=TXT(X[c]+1,y-f*.32,q.name,f,'font-weight="700"');const l=[yt,pl&&(/^born/.test(yt)?"":"b. ")+pl].filter(Boolean).join(", ");if(l){let g=fs*.88;const L=wide(l,g,400);if(L>cw)g*=cw/L;s+=TXT(X[c]+1,y+g*1.02,l,g,'fill="#506078"')}}}
@@ -648,10 +697,10 @@ function upChart(id,gens,W,H){const M=sides(),m=Math.min(W,H)*.045,head=Math.min
  slot(p,0,0);const tf=head*.42;s+=TXT(x0,m+tf,"The ancestors of "+p.name,Math.min(tf,tf*w/(wide("The ancestors of "+p.name,tf)*1.1)),`font-family="'Goudy Bookletter 1911'"`);return`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Alegreya Sans" fill="#1d2c44"><g>${s.replaceAll("<path ",'<path fill="none" ')}</g></svg>`}
 function wrap(t,px,max){const o=[];let l="";for(const w of t.split(" ")){const n=l?l+" "+w:w;if(l&&wide(n,px)>max){o.push(l);l=w}else l=n}o.push(l);return o}
 function treeArt(v){const L=layout(v),people=L.rows.flat().flatMap(g=>g.m),{d,jd}=treeLines(L,people);let s=`<path d="${d}" fill="none" stroke="#7f999c" stroke-width="1.6"/>`;for(const k in jd)if(jd[k])s+=`<path d="${jd[k]}" fill="none" stroke="${k==="ja"?COL.a:k==="jb"?COL.b:COL.j}" stroke-width="3.5"/>`;
- for(const p of people){const x=L.cx(p.id)-CW/2,y=L.y(p.id),k=L.m.get(p.id)||"a";let f=17,l=wrap(p.name,f,CW-12);while(f>11&&(l.length>(years(p)?3:4)||l.some(t=>wide(t,f)>CW-10)||l.length*f*1.08+(years(p)?18:0)>CH-6)){f-=.5;l=wrap(p.name,f,CW-12)}const yt=years(p),th=l.length*f*1.08+(yt?17:0);let ty=y+(CH-th)/2+f*.82;s+=`<rect x="${x}" y="${y}" width="${CW}" height="${CH}" rx="3" fill="${k==="b"?"#efe5f1":k==="j"?"#eef1f4":"#e3eeeb"}" stroke="${k==="j"?COL.j:k==="b"?"#a78bac":"#8fa5a9"}"/>`;for(const t of l){s+=TXT(x+CW/2,ty,t,f,'font-weight="700" text-anchor="middle"');ty+=f*1.08}if(yt)s+=TXT(x+CW/2,ty+1,yt,14.5,'fill="#506078" text-anchor="middle"')}
+ for(const p of people){const x=L.cx(p.id)-CW/2,y=L.y(p.id),k=L.m.get(p.id)||D.sideKey||"a";let f=17,l=wrap(p.name,f,CW-12);while(f>11&&(l.length>(years(p)?3:4)||l.some(t=>wide(t,f)>CW-10)||l.length*f*1.08+(years(p)?18:0)>CH-6)){f-=.5;l=wrap(p.name,f,CW-12)}const yt=years(p),th=l.length*f*1.08+(yt?17:0);let ty=y+(CH-th)/2+f*.82;s+=`<rect x="${x}" y="${y}" width="${CW}" height="${CH}" rx="3" fill="${k==="b"?"#efe5f1":k==="j"?"#eef1f4":"#e3eeeb"}" stroke="${k==="j"?COL.j:k==="b"?"#a78bac":"#8fa5a9"}"/>`;for(const t of l){s+=TXT(x+CW/2,ty,t,f,'font-weight="700" text-anchor="middle"');ty+=f*1.08}if(yt)s+=TXT(x+CW/2,ty+1,yt,14.5,'fill="#506078" text-anchor="middle"')}
  return{s,L,people}}
 function printPage(){
- if(!P(pr.who))pr.who=me&&P(me)?me:(D.people.find(p=>sides().get(p.id)==="j")||D.people[0]).id;const two=sides().size>0,sel=(id,l,o,v)=>`<div><label for="${id}">${l}</label><select id="${id}">${o.map(([k,n])=>`<option value="${esc(k)}"${String(k)===String(v)?" selected":""}>${esc(n)}</option>`).join("")}</select></div>`;
+ if(!P(pr.who))pr.who=me&&P(me)?me:(D.people.find(p=>sides().get(p.id)==="j")||P(D.home)||D.people[0]).id;const two=sides().size>0,sel=(id,l,o,v)=>`<div><label for="${id}">${l}</label><select id="${id}">${o.map(([k,n])=>`<option value="${esc(k)}"${String(k)===String(v)?" selected":""}>${esc(n)}</option>`).join("")}</select></div>`;
  $("#main").innerHTML=sub("print")+`<div class="pg" style="margin-bottom:0"><h1>Print the tree</h1><p class="lead" id="pinfo"></p></div>
  <div class="popts">${sel("pk","What to print",[["up","One person’s ancestors"],...(two?[["a",sideName("a")+" side"],["b",sideName("b")+" side"]]:[]),["both","The whole tree"]],pr.kind)}${pr.kind==="up"?`<div><label for="pw2">Whose ancestors</label><select id="pw2">${opts(names(D.people),pr.who).replace('<option value="">None</option>',"")}</select></div>`+sel("pg","Generations",[3,4,5,6,7].map(n=>[n,n+" generations"]),pr.gens):sel("pz","Size of the names",[[6,"Small, fewest sheets"],[8,"Medium"],[10,"Large"]],pr.size)}${sel("pp","Paper",[...Object.entries(PAPER).map(([k,v])=>[k,v[0]]),...(pr.kind==="up"?[]:[["banner","One long banner"]])],pr.paper)}<div><button class="btn" id="doprint">Print or save as PDF</button></div></div>
  <p class="hint" style="max-width:66ch">In the print window, turn off headers and footers, set margins to none, and check that the paper is landscape. For a print shop, choose “Save as PDF” there and send them the file.</p><div class="sheets" id="sh"></div>`;
@@ -697,10 +746,10 @@ function editPerson(p,pre={},after){
  const ph=photoEditor(v.photos),g=i=>$("#"+i).value.trim();
  dlg.querySelector("form").onsubmit=e=>{e.preventDefault();if(!g("n")){$("#ferr").textContent="Add a name first.";$("#n").focus();return}
   const t=p||{id:uid()},old=t.spouses||[];
-  Object.assign(t,{name:g("n"),born:g("b"),bornPlace:g("bp"),died:g("d"),diedPlace:g("dp"),deceased:$("#dec").checked,work:g("w"),sex:$("#sxs").value,bio:g("bio"),photos:ph(),parents:[...new Set([g("p1"),g("p2")].filter(Boolean))],spouses:[...new Set([...dlg.querySelectorAll("#sps select")].map(s=>s.value).filter(Boolean))]});
+  Object.assign(t,{name:g("n"),born:g("b"),bornPlace:g("bp"),died:g("d"),diedPlace:g("dp"),deceased:$("#dec").checked,work:g("w"),sex:$("#sxs").value,bio:g("bio"),photos:ph(),parents:[...new Set([...hid(v.parents),g("p1"),g("p2")].filter(Boolean))].slice(0,2),spouses:[...new Set([...dlg.querySelectorAll("#sps select")].map(s=>s.value).filter(Boolean)),...hid(v.spouses)]});
   if(!p)D.people.push(t);
   for(const id of old)if(!t.spouses.includes(id)&&P(id))P(id).spouses=(P(id).spouses||[]).filter(x=>x!==t.id);
-  for(const id of t.spouses){const q=P(id);q.spouses=[...new Set([...(q.spouses||[]),t.id])]}
+  for(const id of t.spouses){const q=P(id);if(!q)continue;q.spouses=[...new Set([...(q.spouses||[]),t.id])]}
   after?.(t);dlg.close();dirty=true;if(p||after)render();else if(location.hash==="#/person/"+t.id)render();else location.hash="#/person/"+t.id};
  if(p)$("#del").onclick=()=>{if(!confirm(`Delete ${p.name} from the album?`))return;D.people=D.people.filter(q=>q!==p);for(const q of D.people){q.parents=(q.parents||[]).filter(x=>x!==p.id);q.spouses=(q.spouses||[]).filter(x=>x!==p.id)}for(const s of D.stories)s.people=(s.people||[]).filter(x=>x!==p.id);dlg.close();dirty=true;location.hash="#/"}}
 function editStory(s,k){const v=s||{people:[]};
@@ -709,7 +758,7 @@ function editStory(s,k){const v=s||{people:[]};
  ${photoField("Photos are resized, and any hidden location data is removed.")}<p class="err" id="ferr" role="alert"></p>
  <div class="foot"><button class="btn">${s?"Update story":"Add story"}</button><button type="button" class="btn plain" data-close>Cancel</button>${s?'<button type="button" class="btn danger" id="del">Delete story</button>':""}</div></form>`);
  const ph=photoEditor(v.photos);
- dlg.querySelector("form").onsubmit=e=>{e.preventDefault();if(!$("#t").value.trim()){$("#ferr").textContent="Add a title first.";return}const n=s||{id:uid(),...(k?{side:k}:{})};Object.assign(n,{title:$("#t").value.trim(),by:$("#by").value.trim(),text:$("#x").value.trim(),people:[...dlg.querySelectorAll("fieldset input:checked")].map(i=>i.value),photos:ph()});if(!s)D.stories.push(n);dlg.close();touch()};
+ dlg.querySelector("form").onsubmit=e=>{e.preventDefault();if(!$("#t").value.trim()){$("#ferr").textContent="Add a title first.";return}const n=s||{id:uid(),...(k?{side:k}:{})};Object.assign(n,{title:$("#t").value.trim(),by:$("#by").value.trim(),text:$("#x").value.trim(),people:[...dlg.querySelectorAll("fieldset input:checked")].map(i=>i.value).concat(hid(v.people)),photos:ph()});if(!s)D.stories.push(n);dlg.close();touch()};
  if(s)$("#del").onclick=()=>{if(confirm("Delete this story?")){D.stories=D.stories.filter(x=>x!==s);dlg.close();touch()}}}
 function settings(){show(`<form><h2>Album settings</h2>${fld("t","Album name",D.title,"Only people with the password see this name.")}<div class="f"><label for="i">Introduction</label><textarea id="i">${esc(D.intro)}</textarea></div>
  <div class="f"><label for="ged">Import a family tree file</label><input type="file" id="ged" accept=".ged"><br><small>Most ancestry services can export a GEDCOM file, ending in .ged. Everyone in it is added to the album.</small><p id="gmsg" role="status"></p></div>
@@ -741,9 +790,9 @@ function saveDialog(){const must=!!D.starter;
  if(!must)$("#chg").onchange=e=>$("#np").hidden=!e.target.checked;$("#sug").onclick=()=>$("#n1").value=suggest();
  dlg.querySelector("form").onsubmit=async e=>{e.preventDefault();const b=dlg.querySelector(".btn");let pw=PW;
   if(must||$("#chg").checked){pw=$("#n1").value.trim();if(pw.length<16||pw===D.starter){$("#ferr").textContent="Use at least 16 characters, and not the sample password.";return}}
-  b.disabled=true;b.textContent="Saving…";const out={...D};delete out.starter;
+  b.disabled=true;b.textContent="Saving…";const out={...whole()};delete out.starter;
   try{const file=await seal(out,pw),u=URL.createObjectURL(new Blob([file],{type:"text/javascript"})),a=document.createElement("a"),mb=file.length/1048576;a.href=u;a.download="family-data.js";a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);
-   D=out;PW=pw;dirty=false;render();dlg.close();
+   {const h=[view,nearId];open_(out,SIDE);[view,nearId]=h}PW=pw;dirty=false;render();dlg.close();
    show(`<div class="pad"><h2>Now upload it to GitHub</h2><p>The file <b>family-data.js</b> (${mb<.1?Math.ceil(file.length/1024)+" KB":mb.toFixed(1)+" MB"}) is in your downloads.</p>${mb>20?`<p class="err">${mb>25?"This is over GitHub’s 25 MB limit for browser uploads. Remove some photos and save again.":"GitHub’s browser upload limit is 25 MB, so there’s room for only a few more photos."}</p>`:""}<ol><li>Open your repository on GitHub.</li><li>Choose <b>Add file</b>, then <b>Upload files</b>.</li><li>Drop in family-data.js. If your browser named it “family-data (1).js”, rename it to family-data.js first.</li><li>Choose <b>Commit changes</b>. The website updates in a few minutes.</li></ol><button class="btn" data-close>Done</button></div>`)
   }catch(x){b.disabled=false;b.textContent="Save and download";$("#ferr").textContent="The album couldn’t be saved: "+x.message}}}
 </script>
