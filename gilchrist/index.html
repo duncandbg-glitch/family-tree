@@ -281,6 +281,7 @@ body:not(.capt) .plate h1{font-size:clamp(1.9rem,6.5vw,2.25rem);line-height:1.12
 .da .plaque,body.gil .plate{outline:3px solid #fbfdfc;outline-offset:8px;box-shadow:0 0 0 8px #141a30}
 body.gil header.top::after{content:"";display:block;height:14px;background:var(--tartan) center/198px;border-top:1px solid #fbfdfc}
 @media print{body.gil header.top::after{display:none}}
+.btn.big{display:inline-block;font-size:1.3rem;padding:.8rem 1.6rem;text-decoration:none}.pg h2{margin-top:2rem}.ask{max-width:66ch;padding-left:1.3rem}.ask li{margin:.35rem 0}.pg>p{max-width:66ch}
 
 </style>
 </head>
@@ -301,9 +302,8 @@ body.gil header.top::after{content:"";display:block;height:14px;background:var(-
 </form><p class="oth" id="goth"></p></div></div><noscript>This page needs JavaScript turned on to open the album.</noscript>
 <div id="app" hidden>
 <header class="top"><div class="bar"><a class="name" href="#/" id="sitename"></a>
-<nav aria-label="Main"><a href="#/" data-v="tree">Tree</a><a href="#/lifelines" data-v="life">Lifelines</a><a href="#/explore" data-v="explore">Explore</a><span id="storynav"></span><button id="editbtn" aria-pressed="false">Edit</button><a id="swap" hidden></a><button id="lock">Lock</button></nav></div></header>
+<nav aria-label="Main"><a href="#/" data-v="tree">Tree</a><a href="#/lifelines" data-v="life">Lifelines</a><a href="#/explore" data-v="explore">Explore</a><span id="storynav"></span><a href="#/share" data-v="share" id="sharenav" hidden>Share files</a><a id="swap" hidden></a><button id="lock">Lock</button></nav></div></header>
 <main id="main" tabindex="-1" style="outline:0"></main>
-<div class="savebar" id="savebar" hidden><div><span id="savemsg" role="status"></span><button class="btn plain" id="settings">Album settings</button><button class="btn plain" id="addp">Add person</button><button class="btn plain" id="savebtn">Save album</button></div></div>
 </div>
 <dialog id="dlg"></dialog>
 <script>
@@ -311,7 +311,7 @@ body.gil header.top::after{content:"";display:block;height:14px;background:var(-
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>[...crypto.getRandomValues(new Uint8Array(6))].map(b=>b.toString(16).padStart(2,"0")).join("");
-const ITER=600000;let D=null,FULL=null,PW="",dirty=false,editing=false;
+const ITER=600000;let D=null,FULL=null,PW="";
 /* ---------- two versions of one album: each side has its own address, entry screen and look ---------- */
 const NAME={a:"Gilchrist",b:"Captain"},DIR={a:"gilchrist",b:"captain"},pathSide=()=>{const m=location.pathname.match(/\/(gilchrist|captain)\/(?:index\.html)?$/);return m?m[1]==="captain"?"b":"a":""};
 let SIDE=pathSide();const ROOT=SIDE?"../":"";
@@ -360,8 +360,7 @@ $("#unlock").onsubmit=async e=>{e.preventDefault();const b=$("#open"),er=$("#ger
   PW=$("#pw").value;$("#pw").value="";$("#gate").hidden=true;$("#app").hidden=false;open_(D,SIDE);render();
  }catch(x){er.textContent=x.message}
  b.disabled=false;b.textContent="Open album"};
-$("#lock").onclick=()=>{if(dirty&&!confirm("You have changes that aren’t saved. Lock anyway and lose them?"))return;dirty=false;history.replaceState(null,"",location.pathname);location.reload()};
-addEventListener("beforeunload",e=>{if(dirty)e.preventDefault()});
+$("#lock").onclick=()=>{history.replaceState(null,"",location.pathname);location.reload()};
 /* ---------- family helpers ---------- */
 const P=id=>D.people.find(p=>p.id===id);
 const yr=s=>{const m=String(s||"").match(/\b(1\d{3}|20\d\d)\b/);return m?+m[1]:null};
@@ -387,17 +386,17 @@ function sides(){const s=D.split,m=new Map();if(!s||!P(s.a)||!P(s.b))return m;
 const sideName=k=>D.split?.[k+"Name"]||"";
 const storySide=s=>{const m=sides();return s.side||(s.people||[]).map(i=>m.get(i)).find(x=>x==="a"||x==="b")||"a"};
 /* ---------- pages ---------- */
+const upUrl=()=>/^https:\/\/(www\.)?dropbox\.com\/request\/[\w-]+(\?[\w=&%-]*)?$/.test(FULL?.uploadUrl||"")?FULL.uploadUrl:"";
 function render(){const h=location.hash,m=h.match(/^#\/person\/(\w+)/),p=m&&P(m[1]),nr=h.match(/^#\/tree\/(\w+)/);if(nr&&P(nr[1])){view="near";nearId=nr[1]}
  $("#sitename").textContent=D.title;document.title=p?p.name:D.title;
- const xm=h.match(/^#\/(explore|related|map|today|mysteries|quiz|print)(?:\/|$)/),xp=xm&&(!has[xm[1]]||has[xm[1]]())?xm[1]:"",two=sides().size>0,sv=h.match(/^#\/stories(?:\/([ab]))?$/),v=p?"":sv?"stories"+(two?"-"+(sv[1]||"a"):""):h==="#/lifelines"?"life":xp?"explore":"tree";mapOff();document.body.classList.remove("printing");$("#pagecss")?.remove();
+ const xm=h.match(/^#\/(explore|related|map|today|mysteries|quiz|print|share)(?:\/|$)/),xp=xm&&(!has[xm[1]]||has[xm[1]]())?xm[1]:"",two=sides().size>0,sv=h.match(/^#\/stories(?:\/([ab]))?$/),v=p?"":sv?"stories"+(two?"-"+(sv[1]||"a"):""):h==="#/lifelines"?"life":xp==="share"?"share":xp?"explore":"tree";mapOff();document.body.classList.remove("printing");$("#pagecss")?.remove();
  $("#storynav").innerHTML=D.sideKey?`<a href="#/stories" data-v="stories">History</a>`:two?["a","b"].map(k=>`<a href="#/stories/${k}" data-v="stories-${k}">${esc(sideName(k))} history</a>`).join(""):`<a href="#/stories" data-v="stories">Stories</a>`;
  $$("nav a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.v===v));
- $("#savebar").hidden=!editing&&!dirty;$("#savemsg").textContent=dirty?"Your changes aren’t saved yet.":"You’re editing. Open anyone to change their page.";
- $("#editbtn").textContent=editing?"Done editing":"Edit";$("#editbtn").setAttribute("aria-pressed",editing);
+ $("#sharenav").hidden=!upUrl();
  p?person(p):v.startsWith("stories")?stories(two?sv[1]||"a":""):!D.people.length?empty():v==="life"?life():xp?explore(xp):tree()}
 addEventListener("hashchange",()=>{if(D){const was=$(".close"),y=scrollY;render();const now=$(".close");scrollTo(0,was&&now?Math.min(y,Math.max(0,now.getBoundingClientRect().top+scrollY-12)):0);$("#main").focus({preventScroll:true})}});
 const top0=()=>(D.sample?`<p class="note">These people are invented, to show how the album works. To begin your own, choose Edit, then Album settings, then “Remove the sample family.”</p>`:"")+`<div class="intro one"><div><h1>${esc(D.title)}</h1><p>${esc(D.intro)}</p></div></div>`+(D.people.length?dayBar():"");
-function empty(){$("#main").innerHTML=top0()+`<p>No one is here yet. Add the person you know best, then add their parents and children from their page.</p><button class="btn" id="first">Add the first person</button>`;$("#first").onclick=()=>{editing=true;render();editPerson()}}
+function empty(){$("#main").innerHTML=top0()+"<p>No one is here yet.</p>"}
 /* ---------- combined tree: one row per generation, partners side by side ---------- */
 const phone=()=>matchMedia("(max-width:760px),(pointer:coarse) and (max-height:500px)").matches;
 const CW=138,CH=78,CG=16,GG=30,RH=134;let zoom=0,trace=["",""],view="both",nearId="";
@@ -506,28 +505,24 @@ function life(){
  const on=e=>{const r=e.target.closest(".row");box.classList.toggle("on",!!r);if(!r)return;const p=P(r.dataset.id),s=new Set([p.id,...(p.parents||[]),...(p.spouses||[]),...kids(p).map(k=>k.id)]);$$(".row").forEach(n=>n.classList.toggle("rel",s.has(n.dataset.id)))};
  const off=()=>box.classList.remove("on");box.onmouseover=on;box.onfocusin=on;box.addEventListener("focusin",on);box.addEventListener("focusout",off);box.onmouseleave=off;
  $("#q").oninput=e=>{const q=e.target.value.toLowerCase().trim();let n=0;$$(".row").forEach(r=>{const p=P(r.dataset.id),hit=[p.name,p.bornPlace,p.diedPlace,p.work].join(" ").toLowerCase().includes(q);r.hidden=!hit;n+=hit});$("#nohit").hidden=n>0;box.hidden=!n}}
-const storyHTML=s=>`<article class="story" data-id="${esc(s.id)}" tabindex="-1"><h2>${esc(s.title)}</h2>${s.by?`<p class="by">Told by ${esc(s.by)}</p>`:'<p class="by"></p>'}${(s.photos||[]).length?pics(s.photos):""}<div class="prose">${esc(s.text).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`)}</div>${(s.people||[]).map(P).filter(Boolean).length?`<p style="margin-top:1rem">About ${s.people.map(P).filter(Boolean).map(p=>`<a href="#/person/${esc(p.id)}">${esc(p.name)}</a>`).join(", ")}</p>`:""}${editing?`<button class="btn plain" data-story="${esc(s.id)}">Edit story</button>`:""}</article>`;
+const storyHTML=s=>`<article class="story" data-id="${esc(s.id)}" tabindex="-1"><h2>${esc(s.title)}</h2>${s.by?`<p class="by">Told by ${esc(s.by)}</p>`:'<p class="by"></p>'}${(s.photos||[]).length?pics(s.photos):""}<div class="prose">${esc(s.text).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`)}</div>${(s.people||[]).map(P).filter(Boolean).length?`<p style="margin-top:1rem">About ${s.people.map(P).filter(Boolean).map(p=>`<a href="#/person/${esc(p.id)}">${esc(p.name)}</a>`).join(", ")}</p>`:""}</article>`;
 const pics=a=>`<div class="pics" style="margin-bottom:1rem">${a.map(f=>`<figure><button type="button" class="enl" title="View larger"><img src="${img(f.src)}" alt="${esc(f.caption||"Family photo")}"></button>${f.caption?`<figcaption>${esc(f.caption)}</figcaption>`:""}</figure>`).join("")}</div>`;
 addEventListener("click",e=>{const b=e.target.closest(".enl");if(!b)return;const i=b.querySelector("img");dlg.classList.add("wide");show(`<div class="pad"><button class="btn plain" data-close>Close</button><img class="full" src="${i.src}" alt="${esc(i.alt)}"></div>`)});
-const wireStories=()=>$$("[data-story]").forEach(b=>b.onclick=()=>editStory(D.stories.find(s=>s.id===b.dataset.story)));
 function stories(k){const list=D.stories.filter(s=>!k||storySide(s)===k),name=k?sideName(k)+" family history":D.sideKey?NAME[D.sideKey]+" family history":"Stories",intro=k?D.split[k+"Intro"]:D.sideKey?D.intro:"";
- $("#main").innerHTML=`<div class="head"><h1>${esc(name)}</h1>${editing?'<button class="btn" id="adds">Add story</button>':""}</div>${intro?`<p class="lead">${esc(intro)}</p>`:""}${list.length>3?`<ol class="toc">${list.map(s=>`<li><button class="link" data-jump="${esc(s.id)}">${esc(s.title)}</button></li>`).join("")}</ol>`:""}<div class="side-${k||D.sideKey||"a"}">`+(list.map(storyHTML).join("")||`<p>No stories yet. ${editing?"Add the one everyone tells at dinner.":"Choose Edit to add the first one."}</p>`)+"</div>";
+ $("#main").innerHTML=`<div class="head"><h1>${esc(name)}</h1></div>${intro?`<p class="lead">${esc(intro)}</p>`:""}${list.length>3?`<ol class="toc">${list.map(s=>`<li><button class="link" data-jump="${esc(s.id)}">${esc(s.title)}</button></li>`).join("")}</ol>`:""}<div class="side-${k||D.sideKey||"a"}">`+(list.map(storyHTML).join("")||`<p>No stories yet. </p>`)+"</div>";
  $$("[data-jump]").forEach(b=>b.onclick=()=>{const n=$$(".story").find(x=>x.dataset.id===b.dataset.jump);n.scrollIntoView();n.focus({preventScroll:true})});
- if(editing)$("#adds").onclick=()=>editStory(null,k);wireStories()}
+}
 function person(p){
  const pa=parents(p),gp=[...new Set(pa.flatMap(parents))],sp=spouses(p),ch=kids(p),si=sibs(p),st=D.stories.filter(s=>(s.people||[]).includes(p.id));
  const fact=(t,d,pl)=>d||pl?`<dt>${t}</dt><dd>${esc([d,pl].filter(Boolean).join(", "))}</dd>`:"";
  const col=(t,a,me)=>`<div class="col"><h3>${t}</h3><div class="in">${(me?card(p,1):"")+a.map(q=>card(q)).join("")||`<span class="none">${/arents/.test(t)&&(hid(p.parents).length||pa.some(q=>hid(q.parents).length))?"On the "+NAME[D.sideKey==="a"?"b":"a"]+" side":"Not recorded"}</span>`}</div></div>`;
- $("#main").innerHTML=`<div class="person">${face(p,"big")}<div><h1>${esc(p.name)}</h1><dl class="facts">${fact("Born",p.born,p.bornPlace)}${fact("Died",p.died,p.diedPlace)}${fact("Work",p.work)}</dl>${me&&P(me)&&me!==p.id&&related(me,p.id)?`<p class="youare">${esc(relSentence(me,p.id,true))}</p>`:""}<p style="margin:.6rem 0 0"><a href="#/tree/${esc(p.id)}">See them in the tree</a>, or <a href="#/related/${esc(p.id)}">how you’re related</a></p>
- ${editing?`<div class="acts"><button class="btn" id="ed">Edit this page</button>${pa.length<2?'<button class="btn plain" id="ap">Add parent</button>':""}<button class="btn plain" id="as">Add partner</button><button class="btn plain" id="ac">Add child</button></div>`:""}</div></div>
+ $("#main").innerHTML=`<div class="person">${face(p,"big")}<div><h1>${esc(p.name)}</h1><dl class="facts">${fact("Born",p.born,p.bornPlace)}${fact("Died",p.died,p.diedPlace)}${fact("Work",p.work)}</dl>${me&&P(me)&&me!==p.id&&related(me,p.id)?`<p class="youare">${esc(relSentence(me,p.id,true))}</p>`:""}<p style="margin:.6rem 0 0"><a href="#/tree/${esc(p.id)}">See them in the tree</a>, or <a href="#/related/${esc(p.id)}">how you’re related</a></p></div></div>
  <div class="kin"><svg aria-hidden="true"></svg>${col("Grandparents",gp)}${col("Parents",pa)}${col(sp.length?"With partner":"",sp,1)}${col("Children",ch)}</div>
  ${si.length?`<section class="part"><h2>Brothers and sisters</h2><div class="pics">${si.map(q=>card(q).replace('class="card"','class="card" style="background:none"')).join("")}</div></section>`:""}
  ${p.bio?`<section class="part"><h2>Life</h2><div class="prose">${esc(p.bio)}</div></section>`:""}
  ${p.photos?.length?`<section class="part"><h2>Photos</h2>${pics(p.photos)}</section>`:""}
  ${st.length?`<section class="part"><h2>Stories</h2>${st.map(storyHTML).join("")}</section>`:""}`;
- wires(p,pa,ch);wireStories();
- if(editing){$("#ed").onclick=()=>editPerson(p);if($("#ap"))$("#ap").onclick=()=>editPerson(null,{spouses:pa.map(q=>q.id)},n=>{p.parents=[...(p.parents||[]),n.id]});
-  $("#as").onclick=()=>editPerson(null,{spouses:[p.id]});$("#ac").onclick=()=>editPerson(null,{parents:[p.id,...(p.spouses||[]).slice(0,1)]})}}
+ wires(p,pa,ch)}
 function wires(p,pa,ch){const k=$(".kin"),svg=k?.querySelector("svg");if(!svg)return;const o=svg.getBoundingClientRect(),C=[...k.querySelectorAll(".col")];
  const at=(c,id)=>C[c].querySelector(`[data-id="${CSS.escape(id)}"]`)?.getBoundingClientRect();let d="";
  const link=(a,b)=>{if(!a||!b)return;const x1=a.right-o.left+6,y1=a.top+a.height/2-o.top,x2=b.left-o.left-6,y2=b.top+b.height/2-o.top,m=x2-22;d+=`M${x1} ${y1}H${m}V${y2}H${x2}`};
@@ -572,14 +567,14 @@ const kinship=path=>relSentence(path[0],path.at(-1),false);
 const joinNames=a=>a.length>2?a.slice(0,-1).join(", ")+" and "+a.at(-1):a.join(" and ");
 const stepWord=(p,q)=>(p.parents||[]).includes(q.id)?sx(q,"his father","his mother","a parent").replace("his",sx(p,"his","her","their")):(q.parents||[]).includes(p.id)?sx(p,"his","her","their")+" "+sx(q,"son","daughter","child"):sx(p,"his","her","their")+" "+sx(q,"husband","wife","partner");
 /* ---------- explore ---------- */
-const PAGES=[["related","How am I related to…?","Pick yourself and anyone else. It names the relationship and shows the path between you."],["map","Where we came from","Every birthplace and journey on a map. Move through the years and watch the family travel."],["today","On this day","Births, weddings and other dates, for today and every other day of the year."],["mysteries","Mystery board","Questions nobody has answered yet. You may know something."],["quiz","Family quiz","Ten questions, different each time."],["print","Print the tree","A chart for the wall, or the whole tree on sheets to tape together."]];
-const has={map:()=>D.map?.geo&&D.map.places,mysteries:()=>D.mysteries||editing,quiz:()=>D.quiz?.length>3};
+const PAGES=[["related","How am I related to…?","Pick yourself and anyone else. It names the relationship and shows the path between you."],["map","Where we came from","Every birthplace and journey on a map. Move through the years and watch the family travel."],["today","On this day","Births, weddings and other dates, for today and every other day of the year."],["mysteries","Mystery board","Questions nobody has answered yet. You may know something."],["quiz","Family quiz","Ten questions, different each time."],["share","Share files","Send in photographs, letters and documents for the family record."],["print","Print the tree","A chart for the wall, or the whole tree on sheets to tape together."]];
+const has={map:()=>D.map?.geo&&D.map.places,mysteries:()=>D.mysteries?.length,quiz:()=>D.quiz?.length>3,share:()=>upUrl()};
 const pagesOn=()=>PAGES.filter(([k])=>!has[k]||has[k]());
 const sub=k=>`<nav class="subnav" aria-label="Explore">${pagesOn().map(([i,n])=>`<a href="#/${i}"${i===k?' aria-current="page"':""}>${i==="related"?"How am I related?":n}</a>`).join("")}</nav>`;
 const names=a=>[...a].sort((x,y)=>x.name.localeCompare(y.name));
 const dayBar=()=>{const t=new Date(),a=datesOn(t.getDate(),t.getMonth()+1);return a.length?`<div class="daybar"><p><b>On this day in ${a[0].y}:</b> ${esc(a[0].text)} <a href="#/today">${a.length>1?`See ${a.length-1} more`:"See other days"}</a></p></div>`:""};
 function explore(k){setTimeout(()=>{const a=$(".subnav [aria-current]");if(a)a.parentNode.scrollLeft=a.offsetLeft-a.parentNode.offsetLeft-20});document.body.classList.remove("printing");
- if(k!=="explore")return({related:relPage,map:mapPage,today:todayPage,mysteries:mystPage,quiz:quizPage,print:printPage})[k]();
+ if(k!=="explore")return({related:relPage,map:mapPage,today:todayPage,mysteries:mystPage,quiz:quizPage,print:printPage,share:sharePage})[k]();
  $("#main").innerHTML=`<div class="pg"><h1>Explore</h1><p class="lead"></p>${dayBar()}<ul class="hub">${pagesOn().map(([i,n,d])=>`<li><a href="#/${i}"><b>${n}</b><span>${d}</span></a></li>`).join("")}</ul></div>`;$(".pg .lead").remove();$(".pg h1").style.marginBottom="1.4rem"}
 let other="";
 function relPage(){
@@ -613,20 +608,14 @@ function todayPage(){const t=new Date(),d=t.getDate(),m=t.getMonth()+1,all=allDa
 let mside="";
 function mystPage(){const two=sides().size>0,all=D.mysteries||[],L=all.filter(x=>!mside||x.side===mside).sort((a,b)=>!!a.answer-!!b.answer);
  $("#main").innerHTML=sub("mysteries")+`<div class="pg"><h1>Mystery board</h1><p class="lead">${all.filter(x=>!x.answer).length} questions the family hasn’t answered. A half-remembered name or an old envelope could settle one.</p>
- <div class="mapviews">${two?[["","All"],["a",sideName("a")],["b",sideName("b")]].map(([k,n])=>`<button class="btn plain" data-ms="${k}" aria-pressed="${mside===k}">${esc(n)}</button>`).join(""):""}${editing?'<button class="btn" id="addm">Add a question</button>':""}</div>
- ${L.map(x=>{const s=D.stories.find(s=>s.id===x.story),f=x.photo!=null&&s?.photos?.[x.photo];return`<article class="myst" data-id="${esc(x.id)}"><h2>${esc(x.title)}</h2>${x.answer?`<div class="solved"><b>Solved.</b> <span class="prose">${esc(x.answer)}</span></div>`:""}<div class="prose">${esc(x.text)}</div>${f?pics([f]):""}${x.look?`<p style="margin-bottom:.8rem"><b>What would help:</b> <span style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.look).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`)}</span></p>`:""}<p>About ${dateLinks({people:x.people||[]})||"the family"}</p><div class="acts">${x.answer?"":`<button class="btn" data-know="${esc(x.id)}">I know something</button>`}${editing?`<button class="btn plain" data-em="${esc(x.id)}">Edit or solve</button>`:""}</div></article>`}).join("")||"<p>No questions here yet.</p>"}</div>`;
- $$("[data-ms]").forEach(b=>b.onclick=()=>{mside=b.dataset.ms;mystPage()});$$("[data-know]").forEach(b=>b.onclick=()=>know(all.find(x=>x.id===b.dataset.know)));$$("[data-em]").forEach(b=>b.onclick=()=>editMyst(all.find(x=>x.id===b.dataset.em)));if($("#addm"))$("#addm").onclick=()=>editMyst()}
+ <div class="mapviews">${two?[["","All"],["a",sideName("a")],["b",sideName("b")]].map(([k,n])=>`<button class="btn plain" data-ms="${k}" aria-pressed="${mside===k}">${esc(n)}</button>`).join(""):""}</div>
+ ${L.map(x=>{const s=D.stories.find(s=>s.id===x.story),f=x.photo!=null&&s?.photos?.[x.photo];return`<article class="myst" data-id="${esc(x.id)}"><h2>${esc(x.title)}</h2>${x.answer?`<div class="solved"><b>Solved.</b> <span class="prose">${esc(x.answer)}</span></div>`:""}<div class="prose">${esc(x.text)}</div>${f?pics([f]):""}${x.look?`<p style="margin-bottom:.8rem"><b>What would help:</b> <span style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.look).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`)}</span></p>`:""}<p>About ${dateLinks({people:x.people||[]})||"the family"}</p><div class="acts">${x.answer?"":`<button class="btn" data-know="${esc(x.id)}">I know something</button>`}</div></article>`}).join("")||"<p>No questions here yet.</p>"}</div>`;
+ $$("[data-ms]").forEach(b=>b.onclick=()=>{mside=b.dataset.ms;mystPage()});$$("[data-know]").forEach(b=>b.onclick=()=>know(all.find(x=>x.id===b.dataset.know)));}
 function know(x){const k=D.keeper||"whoever looks after the album";
  show(`<form><h2>${esc(x.title)}</h2><div class="f"><label for="kn">What do you know?</label><textarea id="kn"></textarea><small>Say who told you, or where you saw it, if you can.</small></div><div class="f"><label for="kw">Your name</label><input type="text" id="kw" value="${esc(me&&P(me)?P(me).name:"")}"></div>
- <p>This page can’t send messages itself. ${navigator.share?"Send opens your own messages or email, and you choose":"Copy it, then paste it into a text or email to"} ${esc(k)}.</p><p class="err" id="ferr" role="alert"></p><p id="kok" role="status"></p><div class="foot">${navigator.share?'<button class="btn" value="send">Send</button>':""}<button class="btn ${navigator.share?"plain":""}" value="copy">Copy</button><button type="button" class="btn plain" data-close>Close</button></div></form>`);
+ <p>${upUrl()?`Got a photograph or document? <a href="#/share">Share the file</a> instead. `:""}This page can’t send messages itself. ${navigator.share?"Send opens your own messages or email, and you choose":"Copy it, then paste it into a text or email to"} ${esc(k)}.</p><p class="err" id="ferr" role="alert"></p><p id="kok" role="status"></p><div class="foot">${navigator.share?'<button class="btn" value="send">Send</button>':""}<button class="btn ${navigator.share?"plain":""}" value="copy">Copy</button><button type="button" class="btn plain" data-close>Close</button></div></form>`);
  dlg.querySelector("form").onsubmit=async e=>{e.preventDefault();const v=$("#kn").value.trim();if(!v){$("#ferr").textContent="Write what you know first.";$("#kn").focus();return}$("#ferr").textContent="";const t=`Family album: ${x.title}\n\n${v}\n\n${$("#kw").value.trim()}`.trim();
   try{if(e.submitter?.value==="send")await navigator.share({text:t});else{await navigator.clipboard.writeText(t);$("#kok").textContent=`Copied. Now paste it into a message to ${k}.`}}catch(z){if(z.name!=="AbortError")$("#ferr").textContent="That didn’t work here. Select the text above and copy it by hand."}}}
-function editMyst(x){const v=x||{people:[]},two=sides().size>0;
- show(`<form><h2>${x?"Edit question":"Add a question"}</h2>${fld("t","Question",v.title)}<div class="f"><label for="x">What’s known so far</label><textarea id="x">${esc(v.text)}</textarea></div><div class="f"><label for="lk">What would help</label><textarea id="lk" style="min-height:5rem">${esc(v.look)}</textarea></div><div class="f"><label for="an">Answer, once it’s solved</label><textarea id="an" style="min-height:5rem">${esc(v.answer)}</textarea></div>
- ${two?`<div class="f"><label for="sd">Side of the family</label><select id="sd">${["a","b"].map(k=>`<option value="${k}"${v.side===k?" selected":""}>${esc(sideName(k))}</option>`).join("")}</select></div>`:""}<div class="f"><label for="pz">Who it’s about</label><select id="pz">${opts(names(D.people),v.people?.[0])}</select></div>
- <p class="err" id="ferr" role="alert"></p><div class="foot"><button class="btn">${x?"Update question":"Add question"}</button><button type="button" class="btn plain" data-close>Cancel</button>${x?'<button type="button" class="btn danger" id="del">Delete question</button>':""}</div></form>`);
- dlg.querySelector("form").onsubmit=e=>{e.preventDefault();if(!$("#t").value.trim()){$("#ferr").textContent="Add the question first.";return}const n=x||{id:uid()},f=$("#pz").value;Object.assign(n,{title:$("#t").value.trim(),text:$("#x").value.trim(),look:$("#lk").value.trim(),answer:$("#an").value.trim(),side:$("#sd")?.value||D.sideKey||"a",people:[...new Set([f,...(v.people||[]).filter(i=>i!==v.people[0])].filter(Boolean))]});if(!x)(D.mysteries??=[]).push(n);dlg.close();touch()};
- if(x)$("#del").onclick=()=>{if(confirm("Delete this question?")){D.mysteries=D.mysteries.filter(y=>y!==x);dlg.close();touch()}}}
 /* ---------- quiz ---------- */
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};let seenQ=[];
 function quizPage(){const N=Math.min(10,D.quiz.length);let fresh=D.quiz.filter(x=>!seenQ.includes(x));if(fresh.length<N){seenQ=[];fresh=shuf(D.quiz.filter(x=>!fresh.includes(x))).slice(0,N-fresh.length).concat(fresh)}
@@ -649,7 +638,7 @@ function mapPage(){
  <div class="mapwrap"><div class="map" id="map"><svg preserveAspectRatio="none" aria-hidden="true">${["land","lakes","counties","states","borders","rivers"].map(k=>`<path class="${k}" d="${/^[MmLlHhVvZz0-9 .-]*$/.test(G.geo[k]||"")?G.geo[k]:""}"/>`).join("")}<g id="arcs"></g></svg><div id="pins"></div><div class="mapbtns"><button class="btn plain" id="mi" aria-label="Zoom in">+</button><button class="btn plain" id="mo" aria-label="Zoom out">−</button></div></div>
  <div class="yearbar"><button class="btn" id="play">Play</button><output id="yo" for="ys"></output><input type="range" id="ys" min="${lo}" max="${now}" step="1" aria-label="Year"><p id="cap"></p></div></div>
  <p class="key">${M.size?`<span class="chip" style="margin-left:0"></span>${esc(sideName("a"))} side <span class="chip cb"></span>${esc(sideName("b"))} side. `:""}A dashed ring means only the country, state or county is known. A number means several places close together.${E.length?" A gold ring marks a notable event.":""}</p>
- <div class="place" id="pl" tabindex="-1" style="outline:0;box-shadow:none"></div>${E.length?`<div class="place"><h2>Notable events</h2><p class="hint">Choose one to find it on the map.</p><ul class="evs">${[...E].sort((a,b)=>(a.year??9999)-(b.year??9999)).map(x=>`<li><span>${esc(x.when)}</span><span><button class="link" data-ev="${x.i}">${esc(x.title)}</button>, ${esc(PL[x.at].name)}</span></li>`).join("")}</ul></div>`:""}${G.missing?`<div class="place"><h2>Not on the map yet</h2><p>${esc(G.missing)} <a href="#/mysteries">Open the mystery board</a></p></div>`:""}${lost.size&&editing?`<p class="hint">These places aren’t on the map: ${esc([...lost].join("; "))}</p>`:""}<p class="hint">${esc(G.credit||"")}</p></div>`;
+ <div class="place" id="pl" tabindex="-1" style="outline:0;box-shadow:none"></div>${E.length?`<div class="place"><h2>Notable events</h2><p class="hint">Choose one to find it on the map.</p><ul class="evs">${[...E].sort((a,b)=>(a.year??9999)-(b.year??9999)).map(x=>`<li><span>${esc(x.when)}</span><span><button class="link" data-ev="${x.i}">${esc(x.title)}</button>, ${esc(PL[x.at].name)}</span></li>`).join("")}</ul></div>`:""}${G.missing?`<div class="place"><h2>Not on the map yet</h2><p>${esc(G.missing)} <a href="#/mysteries">Open the mystery board</a></p></div>`:""}<p class="hint">${esc(G.credit||"")}</p></div>`;
  const box=$("#map"),svg=box.querySelector("svg"),K=1000;let V=mapState?.V||null,Y=mapState?.Y??now,sel=mapState?.sel||"",picked=-1,hot="",cur=-1,timer=0;
  const size=()=>[box.clientWidth,box.clientHeight];
  const fitBox=([a,b,c,d])=>{const[w,h]=size(),x0=a,x1=c,y0=my(d),y1=my(b),s=Math.max((x1-x0)/w,(y1-y0)/h);return{x:(x0+x1)/2-s*w/2,y:(y0+y1)/2-s*h/2,s}};
@@ -723,85 +712,15 @@ function printPage(){
  $("#pk").onchange=e=>{pr.kind=e.target.value;if(pr.kind==="up"&&pr.paper==="banner")pr.paper="letter";printPage()};if($("#pw2"))$("#pw2").onchange=e=>{pr.who=e.target.value;draw()};if($("#pg"))$("#pg").onchange=e=>{pr.gens=+e.target.value;draw()};if($("#pz"))$("#pz").onchange=e=>{pr.size=+e.target.value;draw()};$("#pp").onchange=e=>{pr.paper=e.target.value;draw()};
  $("#doprint").onclick=()=>print();document.body.classList.add("printing");draw()}
 
-/* ---------- editing ---------- */
-$("#editbtn").onclick=()=>{editing=!editing;render()};
-$("#addp").onclick=()=>editPerson();$("#savebtn").onclick=saveDialog;$("#settings").onclick=settings;
+/* ---------- sending files in ---------- */
+function sharePage(){const k=esc(D.keeper||"the person who looks after this record");$("#main").innerHTML=`<div class="pg"><h1>Share files</h1><p class="lead">Old photographs, letters, certificates, family Bible pages, recipes, a recording of someone telling a story. If it’s about the family, send it.</p>
+ <p><a class="btn big" href="${esc(upUrl())}" target="_blank" rel="noopener noreferrer">Choose files to send</a></p><p class="hint">This opens Dropbox. You don’t need an account there.</p>
+ <h2>Before you send</h2><ol class="ask"><li><b>Say who’s in it.</b> Left to right, if it’s a group.</li><li><b>Say roughly when and where.</b> “About 1950, at the lake” is a real help.</li><li><b>Say who you are,</b> and where the original is kept.</li></ol><p>Put this in the file’s name, or send a short note along with the files. For a printed photo, lay it flat near a window and take the picture from straight above, with the flash off.</p>
+ <h2>What happens next</h2><p>Your files go privately to ${k}. Nothing appears on this website until ${k} adds it.</p></div>`}
+
+/* ---------- pop-up window, for photos and mystery answers ---------- */
 const dlg=$("#dlg");dlg.addEventListener("close",()=>dlg.classList.remove("wide"));const show=h=>{dlg.innerHTML=h;dlg.showModal();dlg.scrollTop=0;dlg.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>dlg.close())};
-const touch=()=>{dirty=true;render()};
-const fld=(id,l,v,h="")=>`<div class="f"><label for="${id}">${l}</label><input type="text" id="${id}" value="${esc(v)}">${h?`<small>${h}</small>`:""}</div>`;
 const opts=(list,sel)=>`<option value="">None</option>`+list.map(q=>`<option value="${esc(q.id)}"${q.id===sel?" selected":""}>${esc(q.name)}${years(q)?" ("+esc(years(q))+")":""}</option>`).join("");
-function photoEditor(start){let a=structuredClone(start||[]);
- const draw=()=>{const w=$("#ph");w.innerHTML=a.map((f,i)=>`<div class="pe"><img src="${img(f.src)}" alt=""><input type="text" aria-label="Caption for photo ${i+1}" placeholder="Caption" value="${esc(f.caption)}" data-c="${i}"><button type="button" class="link" data-r="${i}">Remove</button></div>`).join("");
-  w.querySelectorAll("[data-c]").forEach(n=>n.oninput=()=>a[n.dataset.c].caption=n.value);w.querySelectorAll("[data-r]").forEach(n=>n.onclick=()=>{a.splice(n.dataset.r,1);draw()})};
- draw();$("#phf").onchange=async e=>{const bad=[];for(const f of e.target.files){try{a.push({src:await shrink(f),caption:""})}catch{bad.push(f.name)}}e.target.value="";draw();$("#pherr").textContent=bad.length?`Couldn’t read ${bad.join(", ")}. Save it as a JPEG or PNG and try again.`:""};
- return()=>a}
-const photoField=t=>`<div class="f"><label for="phf">Photos</label><div id="ph"></div><input type="file" id="phf" accept="image/*" multiple><br><small>${t}</small><p class="err" id="pherr" role="alert"></p></div>`;
-async function shrink(f){const b=await createImageBitmap(f,{imageOrientation:"from-image"}),r=Math.min(1,1200/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(b.width*r));c.height=Math.max(1,Math.round(b.height*r));const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.78)}
-function editPerson(p,pre={},after){
- const v=p||{name:"",parents:[],spouses:[],...pre},no=p?desc(p).add(p.id):new Set(),others=[...D.people].sort((a,b)=>a.name.localeCompare(b.name)),up=others.filter(q=>!no.has(q.id)),sp=others.filter(q=>q.id!==p?.id);
- show(`<form><h2>${p?"Edit "+esc(p.name):"Add person"}</h2>${fld("n","Full name",v.name,"Use the name they were born with, plus any married name you like.")}
- <div class="two">${fld("b","Born",v.born,"Any form works: 4 May 1888, or about 1888")}${fld("bp","Birthplace",v.bornPlace)}${fld("d","Died",v.died,"Leave empty if living")}${fld("dp","Place of death",v.diedPlace)}</div>
- <label class="show" style="margin:0 0 1rem"><input type="checkbox" id="dec"${v.deceased?" checked":""}> Has died, date unknown</label>
- ${fld("w","Work",v.work)}
- <div class="f"><label for="sxs">Words to use for them</label><select id="sxs">${[["","Child, parent, sibling"],["m","Son, father, brother"],["f","Daughter, mother, sister"]].map(([k,n])=>`<option value="${k}"${(v.sex||"")===k?" selected":""}>${n}</option>`).join("")}</select></div>
- <div class="two"><div class="f"><label for="p1">Parent</label><select id="p1">${opts(up,v.parents?.[0])}</select></div><div class="f"><label for="p2">Other parent</label><select id="p2">${opts(up,v.parents?.[1])}</select></div></div>
- <div class="f" id="sps"><label for="s0">Partners</label>${[...(v.spouses||[]),""].map((s,i)=>`<select id="s${i}" aria-label="Partner ${i+1}">${opts(sp,s)}</select>`).join("")}</div>
- <div class="f"><label for="bio">Life</label><textarea id="bio">${esc(v.bio)}</textarea></div>
- ${photoField("The first photo becomes the portrait. Photos are resized, and any hidden location data is removed.")}
- <p class="err" id="ferr" role="alert"></p>
- <div class="foot"><button class="btn">${p?"Update person":"Add person"}</button><button type="button" class="btn plain" data-close>Cancel</button>${p?'<button type="button" class="btn danger" id="del">Delete person</button>':""}</div></form>`);
- const ph=photoEditor(v.photos),g=i=>$("#"+i).value.trim();
- dlg.querySelector("form").onsubmit=e=>{e.preventDefault();if(!g("n")){$("#ferr").textContent="Add a name first.";$("#n").focus();return}
-  const t=p||{id:uid()},old=t.spouses||[];
-  Object.assign(t,{name:g("n"),born:g("b"),bornPlace:g("bp"),died:g("d"),diedPlace:g("dp"),deceased:$("#dec").checked,work:g("w"),sex:$("#sxs").value,bio:g("bio"),photos:ph(),parents:[...new Set([...hid(v.parents),g("p1"),g("p2")].filter(Boolean))].slice(0,2),spouses:[...new Set([...dlg.querySelectorAll("#sps select")].map(s=>s.value).filter(Boolean)),...hid(v.spouses)]});
-  if(!p)D.people.push(t);
-  for(const id of old)if(!t.spouses.includes(id)&&P(id))P(id).spouses=(P(id).spouses||[]).filter(x=>x!==t.id);
-  for(const id of t.spouses){const q=P(id);if(!q)continue;q.spouses=[...new Set([...(q.spouses||[]),t.id])]}
-  after?.(t);dlg.close();dirty=true;if(p||after)render();else if(location.hash==="#/person/"+t.id)render();else location.hash="#/person/"+t.id};
- if(p)$("#del").onclick=()=>{if(!confirm(`Delete ${p.name} from the album?`))return;D.people=D.people.filter(q=>q!==p);for(const q of D.people){q.parents=(q.parents||[]).filter(x=>x!==p.id);q.spouses=(q.spouses||[]).filter(x=>x!==p.id)}for(const s of D.stories)s.people=(s.people||[]).filter(x=>x!==p.id);dlg.close();dirty=true;location.hash="#/"}}
-function editStory(s,k){const v=s||{people:[]};
- show(`<form><h2>${s?"Edit story":"Add story"}</h2>${fld("t","Title",v.title)}${fld("by","Told by",v.by)}<div class="f"><label for="x">Story</label><textarea id="x" style="min-height:14rem">${esc(v.text)}</textarea></div>
- <fieldset class="f" style="border:1px solid var(--rule);max-height:12rem;overflow:auto"><legend><b>Who it’s about</b></legend>${[...D.people].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<label class="show" style="margin:.2rem 0"><input type="checkbox" value="${esc(p.id)}"${v.people?.includes(p.id)?" checked":""}> ${esc(p.name)}</label>`).join("")||"Add people first."}</fieldset>
- ${photoField("Photos are resized, and any hidden location data is removed.")}<p class="err" id="ferr" role="alert"></p>
- <div class="foot"><button class="btn">${s?"Update story":"Add story"}</button><button type="button" class="btn plain" data-close>Cancel</button>${s?'<button type="button" class="btn danger" id="del">Delete story</button>':""}</div></form>`);
- const ph=photoEditor(v.photos);
- dlg.querySelector("form").onsubmit=e=>{e.preventDefault();if(!$("#t").value.trim()){$("#ferr").textContent="Add a title first.";return}const n=s||{id:uid(),...(k?{side:k}:{})};Object.assign(n,{title:$("#t").value.trim(),by:$("#by").value.trim(),text:$("#x").value.trim(),people:[...dlg.querySelectorAll("fieldset input:checked")].map(i=>i.value).concat(hid(v.people)),photos:ph()});if(!s)D.stories.push(n);dlg.close();touch()};
- if(s)$("#del").onclick=()=>{if(confirm("Delete this story?")){D.stories=D.stories.filter(x=>x!==s);dlg.close();touch()}}}
-function settings(){show(`<form><h2>Album settings</h2>${fld("t","Album name",D.title,"Only people with the password see this name.")}<div class="f"><label for="i">Introduction</label><textarea id="i">${esc(D.intro)}</textarea></div>
- <div class="f"><label for="ged">Import a family tree file</label><input type="file" id="ged" accept=".ged"><br><small>Most ancestry services can export a GEDCOM file, ending in .ged. Everyone in it is added to the album.</small><p id="gmsg" role="status"></p></div>
- <div class="foot"><button class="btn">Update settings</button><button type="button" class="btn plain" data-close>Cancel</button>${D.sample?'<button type="button" class="btn danger" id="clr">Remove the sample family</button>':""}</div></form>`);
- dlg.querySelector("form").onsubmit=e=>{e.preventDefault();D.title=$("#t").value.trim()||"Family album";D.intro=$("#i").value.trim();dlg.close();touch()};
- const clear=()=>{D={title:"Our family",intro:"",people:[],stories:[],...(D.starter?{starter:D.starter}:{})}};
- if(D.sample)$("#clr").onclick=()=>{clear();dlg.close();dirty=true;location.hash==="#/"||!location.hash?render():location.hash="#/"};
- $("#ged").onchange=async e=>{const f=e.target.files[0];if(!f)return;const list=gedcom(await f.text());if(!list.length){$("#gmsg").textContent="No people found in that file. Check that it’s a GEDCOM export.";return}
-  if(D.sample)clear();D.people.push(...list);dirty=true;dlg.close();location.hash="#/";render();$("#savemsg").textContent=`Added ${list.length} people. Your changes aren’t saved yet.`}}
-function gedcom(txt){const I={},F=[];let r=null,sub="",note=null;
- for(const ln of txt.replace(/^\uFEFF/,"").split(/\r\n|\r|\n/)){const m=ln.match(/^\s*(\d+)\s+(?:(@[^@]+@)\s+)?(\w+)(?: (.*))?$/);if(!m)continue;const[,l,x,t,v=""]=m;
-  if(l==="0"){sub="";note=null;r=t==="INDI"&&x?(I[x]={id:uid(),name:"",born:"",bornPlace:"",died:"",diedPlace:"",work:"",bio:"",photos:[],parents:[],spouses:[]}):t==="FAM"?(F.push(r={fam:1,par:[],ch:[]}),r):null;continue}
-  if(!r)continue;if(l==="1"){sub=t;note=null}
-  if(r.fam){if(t==="HUSB"||t==="WIFE")r.par.push(v.trim());if(t==="CHIL")r.ch.push(v.trim());continue}
-  if(l==="1"&&t==="NAME"&&!r.name)r.name=v.replace(/\//g,"").replace(/\s+/g," ").trim();
-  else if(l==="1"&&t==="OCCU")r.work=v;else if(l==="1"&&t==="DEAT")r.deceased=true;
-  else if(l==="1"&&t==="NOTE"&&!v.startsWith("@")){r.bio+=(r.bio?"\n\n":"")+v;note=1}
-  else if(note&&l==="2"&&t==="CONT")r.bio+="\n"+v;else if(note&&l==="2"&&t==="CONC")r.bio+=v;
-  else if(l==="2"&&(sub==="BIRT"||sub==="DEAT")){const k=sub==="BIRT"?"born":"died";if(t==="DATE"&&!r[k])r[k]=v.replace(/\bABT\b/,"about").replace(/\bBEF\b/,"before").replace(/\bAFT\b/,"after").replace(/\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\b/g,s=>s[0]+s.slice(1).toLowerCase());if(t==="PLAC"&&!r[k+"Place"])r[k+"Place"]=v}}
- for(const f of F){const a=f.par.map(x=>I[x]).filter(Boolean);if(a.length===2){a[0].spouses.push(a[1].id);a[1].spouses.push(a[0].id)}for(const c of f.ch.map(x=>I[x]).filter(Boolean))if(!c.parents.length)c.parents=a.map(q=>q.id).slice(0,2)}
- return Object.values(I).map(p=>({...p,name:p.name||"Unknown",spouses:[...new Set(p.spouses)]}))}
-const WORDS="acorn amber anchor apple april arrow aspen autumn badger baker bamboo banjo barley basil basket beacon beaver berry birch biscuit blanket blossom bluebell bonnet bottle bramble breeze brick bridge bronze brook bucket butter button cabin camel candle canoe canyon carrot castle cedar cellar cherry chimney cinder clover cobalt cocoa compass copper coral cotton cradle cricket crimson crocus dahlia daisy dapple dolphin donkey dragon drizzle dune eagle ember falcon fennel fern ferry fiddle finch flannel flint forest fossil fountain foxglove galaxy garden garlic garnet ginger glacier goose granite grape gravel hammer harbor harvest hazel heather hedge heron hickory hollow honey horizon indigo island ivory ivy jacket jasmine jigsaw juniper kettle kitten ladder lagoon lantern lark lemon lentil lichen lilac linen lobster locket lupine magnet mango maple marble marigold marsh meadow melon mill mitten molasses morning mosaic mustard nectar needle nickel nutmeg oak oatmeal ocean olive onyx orchard otter owl paddle panther paper parsley pebble pepper picnic pigeon pine planet plum pocket pond poplar poppy porch potato prairie pumpkin quail quarry quartz quilt rabbit raccoon radish rain raven reed ribbon river robin rocket rosemary saddle saffron sage sailor salmon sandal satin scarlet shadow shell silver sketch slate snow sparrow spruce squash starling stone summer sunset swallow tangerine teapot thicket thimble thistle thunder timber tomato trumpet tulip turnip turtle valley vanilla velvet violet wagon walnut water weaver whistle willow window winter wolf wool yarrow zinnia".split(" ");
-const suggest=()=>{const r=crypto.getRandomValues(new Uint32Array(5));return[...r].map(n=>WORDS[n%WORDS.length]).join("-")};
-function saveDialog(){const must=!!D.starter;
- show(`<form><h2>Save album</h2><p>This locks everything in one encrypted file and downloads it to this device. The website changes once you upload that file to GitHub.</p>
- ${must?`<p><b>Choose your family password.</b> The sample password isn’t secret, so it can’t be used for real names.</p>`:`<label class="show" style="margin-bottom:1rem"><input type="checkbox" id="chg"> Change the family password</label>`}
- <div id="np"${must?"":" hidden"}><div class="f"><label for="n1">New password</label><input type="text" id="n1" autocomplete="off" spellcheck="false" autocapitalize="off"><small>At least 16 characters. Several unrelated words work well. There is no way to recover it, so write it down.</small><br><button type="button" class="link" id="sug">Suggest a password</button></div></div>
- <p class="err" id="ferr" role="alert"></p><div class="foot"><button class="btn">Save and download</button><button type="button" class="btn plain" data-close>Cancel</button></div></form>`);
- if(!must)$("#chg").onchange=e=>$("#np").hidden=!e.target.checked;$("#sug").onclick=()=>$("#n1").value=suggest();
- dlg.querySelector("form").onsubmit=async e=>{e.preventDefault();const b=dlg.querySelector(".btn");let pw=PW;
-  if(must||$("#chg").checked){pw=$("#n1").value.trim();if(pw.length<16||pw===D.starter){$("#ferr").textContent="Use at least 16 characters, and not the sample password.";return}}
-  b.disabled=true;b.textContent="Saving…";const out={...whole()};delete out.starter;
-  try{const file=await seal(out,pw),u=URL.createObjectURL(new Blob([file],{type:"text/javascript"})),a=document.createElement("a"),mb=file.length/1048576;a.href=u;a.download="family-data.js";a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);
-   {const h=[view,nearId];open_(out,SIDE);[view,nearId]=h}PW=pw;dirty=false;render();dlg.close();
-   show(`<div class="pad"><h2>Now upload it to GitHub</h2><p>The file <b>family-data.js</b> (${mb<.1?Math.ceil(file.length/1024)+" KB":mb.toFixed(1)+" MB"}) is in your downloads.</p>${mb>20?`<p class="err">${mb>25?"This is over GitHub’s 25 MB limit for browser uploads. Remove some photos and save again.":"GitHub’s browser upload limit is 25 MB, so there’s room for only a few more photos."}</p>`:""}<ol><li>Open your repository on GitHub.</li><li>Choose <b>Add file</b>, then <b>Upload files</b>.</li><li>Drop in family-data.js. If your browser named it “family-data (1).js”, rename it to family-data.js first.</li><li>Choose <b>Commit changes</b>. The website updates in a few minutes.</li></ol><button class="btn" data-close>Done</button></div>`)
-  }catch(x){b.disabled=false;b.textContent="Save and download";$("#ferr").textContent="The album couldn’t be saved: "+x.message}}}
 </script>
 </body>
 </html>
