@@ -557,7 +557,7 @@ function related(a,b){
  for(const s of spouses(A)){const r=blood(s.id,b);if(r&&(!best||r.u+r.v<best.cost))best={cost:r.u+r.v,kind:"through",r,mid:s.id,path:[a,...r.path],word:r.u===1&&!r.v?sx(B,"father","mother","parent")+"-in-law":r.u===1&&r.v===1&&!r.half?sx(B,"brother","sister","sibling")+"-in-law":""}}
  if(best)return best;const path=route(a,b);return path?{kind:"far",path}:null}
 /* whose: "your" when the reader is A, otherwise the name with ’s */
-function relSentence(a,b,you){const A=P(a),B=P(b),r=related(a,b),w=you?"your":A.name+(/s$/.test(A.name)?"’":"’s"),is=isLiving(B)?"is":"was";
+function relSentence(a,b,you){const A=P(a),B=P(b),r=related(a,b),w=you?"your":A.name+(/s$/.test(A.name)?"’":"’s"),is=isLiving(B)&&!B.mate?"is":"was";
  if(!r)return"No connection between them is recorded yet.";if(r.same)return you?"That’s you.":"That’s the same person twice.";
  if(r.word)return`${B.name} ${is} ${w} ${r.word}.`;const M=r.mid&&P(r.mid);
  if(r.kind==="married")return`${B.name} ${is} the ${mate(B)} of ${w} ${r.r.word}, ${M.name}.`;
