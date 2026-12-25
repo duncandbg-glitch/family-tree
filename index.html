@@ -127,6 +127,7 @@ main{max-width:74rem;margin:auto;padding:2.6rem 1.5rem 7rem}
 .focus .nc{border-width:2px;border-color:var(--ink);padding:.9rem .8rem}.focus .nc b{font:400 1.7rem/1.1 var(--display)}
 .close h2{font:400 1.05rem var(--body);color:var(--soft);margin:1.5rem 0 .5rem}
 .many{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.6rem}
+.startv{margin-bottom:1.6rem}.start{max-width:60rem}.start h2{margin:0 0 .3rem}.start h3{margin:1.6rem 0 .6rem;font-size:1.05rem}.start input{max-width:24rem;width:100%}.start .hint2{min-height:1.5em;margin:.5rem 0 .6rem}
 .hint2{color:var(--soft);margin:0 0 1rem}
 /* person */
 .person{display:grid;grid-template-columns:auto 1fr;gap:2.2rem;align-items:center;margin-bottom:2.4rem}
@@ -387,7 +388,7 @@ const sideName=k=>D.split?.[k+"Name"]||"";
 const storySide=s=>{const m=sides();return s.side||(s.people||[]).map(i=>m.get(i)).find(x=>x==="a"||x==="b")||"a"};
 /* ---------- pages ---------- */
 const upUrl=()=>/^https:\/\/(www\.)?dropbox\.com\/request\/[\w-]+(\?[\w=&%-]*)?$/.test(FULL?.uploadUrl||"")?FULL.uploadUrl:"";
-function render(){const h=location.hash,m=h.match(/^#\/person\/(\w+)/),p=m&&P(m[1]),nr=h.match(/^#\/tree\/(\w+)/);if(nr&&P(nr[1])){view="near";nearId=nr[1]}
+function render(){const h=location.hash,m=h.match(/^#\/person\/(\w+)/),p=m&&P(m[1]),nr=h.match(/^#\/tree\/(\w+)/);if(nr&&P(nr[1])){view="near";nearId=nr[1]}else if(/^(#\/?)?$/.test(h))nearId="";
  $("#sitename").textContent=D.title;document.title=p?p.name:D.title;
  const xm=h.match(/^#\/(explore|related|map|today|mysteries|quiz|print|share)(?:\/|$)/),xp=xm&&(!has[xm[1]]||has[xm[1]]())?xm[1]:"",two=sides().size>0,sv=h.match(/^#\/stories(?:\/([ab]))?$/),v=p?"":sv?"stories"+(two?"-"+(sv[1]||"a"):""):h==="#/lifelines"?"life":xp==="share"?"share":xp?"explore":"tree";mapOff();document.body.classList.remove("printing");$("#pagecss")?.remove();
  $("#storynav").innerHTML=D.sideKey?`<a href="#/stories" data-v="stories">History</a>`:two?["a","b"].map(k=>`<a href="#/stories/${k}" data-v="stories-${k}">${esc(sideName(k))} history</a>`).join(""):`<a href="#/stories" data-v="stories">Stories</a>`;
@@ -444,15 +445,24 @@ function layout(view){
  return{groups,rows,grp,m,mid,meet:B.meet,cx,ax,apart,far,lane,parents,spouses,kids,y:id=>grp.get(id).g.row*RH,W:Math.max(...groups.map(g=>g.x+g.w)),H:(rows.length-1)*RH+CH}}
 function route(a,b){const prev=new Map([[a,null]]),q=[a];for(const id of q){if(id===b)break;const p=P(id);for(const n of[...parents(p),...kids(p),...spouses(p)])if(!prev.has(n.id)){prev.set(n.id,id);q.push(n.id)}}if(!prev.has(b))return null;const o=[];for(let x=b;x;x=prev.get(x))o.unshift(x);return o}
 const views=()=>`<div class="views" role="group" aria-label="Which part to show">${[["near","Close family"],["both",sides().size?"Both sides":"Whole tree"],...(sides().size?[["a",sideName("a")+" side"],["b",sideName("b")+" side"]]:[])].map(([k,n])=>`<button class="btn plain v${k}" data-view="${k}" aria-pressed="${view===k}">${esc(n)}</button>`).join("")}</div>`;
-const wireViews=()=>$$("[data-view]").forEach(b=>b.onclick=()=>{view=b.dataset.view;zoom=0;if(view!=="near"&&location.hash.startsWith("#/tree/"))history.replaceState(null,"","#/");tree()});
+const wireViews=()=>$$("[data-view]").forEach(b=>b.onclick=()=>{view=b.dataset.view;zoom=0;if(view!=="near"&&location.hash.startsWith("#/tree/"))history.replaceState(null,"","#/");if(view==="near"&&P(nearId))history.replaceState(null,"","#/tree/"+nearId);tree()});
 /* one person with parents, grandparents, partners, brothers and sisters, and children; tap anyone to move there */
+function start(){
+ const L=layout("both"),nm=(a,b)=>a.name.localeCompare(b.name),gen=L.rows.map(r=>r.flatMap(g=>g.m)).filter(r=>r.length).slice(-3).reverse(),M=sides(),flat=t=>t.normalize("NFD").replace(/[^\p{L}\p{N} ]/gu,"").toLowerCase();
+ const c=q=>`<a class="nc s${M.get(q.id)||"a"}" lang="en" href="#/tree/${esc(q.id)}"><b>${esc(q.name)}</b><small>${esc(years(q))}</small></a>`,many=(t,a)=>`<h3>${t}</h3><div class="many">${a.map(c).join("")}</div>`;
+ $("#main").innerHTML=top0()+`<div class="startv">${views()}</div><section class="start"><h2>Who would you like to start with?</h2><p>Choose yourself, or anyone in the family. The tree opens around them.</p><label for="sq">Find a name</label><input type="text" id="sq" autocomplete="off" spellcheck="false"><p id="sn" class="hint2" role="status"></p><div id="sl"></div></section>`;
+ const show=()=>{const t=flat($("#sq").value).split(" ").filter(Boolean),f=t.length?D.people.filter(p=>{const n=flat(p.name);return t.every(x=>n.includes(x))}).sort(nm):[];
+  $("#sn").textContent=!t.length?"":!f.length?"No one by that name. Try just a first or last name.":f.length>40?`${f.length} people. Here are the first 40.`:f.length===1?"1 person":`${f.length} people`;
+  $("#sl").innerHTML=t.length?`<div class="many">${f.slice(0,40).map(c).join("")}</div>`:gen.map((g,i)=>many(["Youngest generation","Their parents’ generation","Their grandparents’ generation"][i],[...g].sort(nm))).join("")};
+ $("#sq").oninput=show;show();wireViews()}
 function near(){
- const M=sides(),mid=a=>a[Math.floor((a.length-1)/2)],p=P(nearId)||mid(D.people.filter(q=>M.get(q.id)==="j").sort(by))||P(D.home)||D.people.find(q=>q.parents?.length)||D.people[0];nearId=p.id;
+ if(!P(nearId))return start();
+ const M=sides(),p=P(nearId);
  const ord=(a,b)=>(M.get(a.id)==="b")-(M.get(b.id)==="b"),pa=parents(p).sort(ord),sp=spouses(p),ch=kids(p),si=sibs(p);
  const c=(q,x="")=>`<a class="nc s${M.get(q.id)||"a"}${/\S{11}/.test(q.name)?" wide":""}" lang="en" href="#/${x||"tree"}/${esc(q.id)}" data-id="${esc(q.id)}"><b>${esc(q.name)}</b><small>${esc(years(q))}</small></a>`,blank=q=>`<span class="nc no">${hid(q?.parents).length?"On the "+NAME[D.sideKey==="a"?"b":"a"]+" side":"Not recorded"}</span>`;
  const slots=pa.length?[pa[0],pa[1]]:[],gp=slots.map(q=>q?parents(q).sort(ord):[]),many=(t,a)=>a.length?`<h2>${t}</h2><div class="many">${a.map(q=>c(q)).join("")}</div>`:"";
  $("#main").innerHTML=top0()+`<div class="tools near"><div><label for="who">Find someone</label><select id="who">${opts([...D.people].sort((a,b)=>a.name.localeCompare(b.name)),p.id)}</select></div>${views()}</div>
- <p class="hint2">Choose anyone to move the tree to them.</p>
+ <p class="hint2">Choose anyone to move the tree to them, or <a href="#/">start with someone else</a>.</p>
  <div class="close"><svg aria-hidden="true"><path/></svg>${gp.some(g=>g.length)?`<div class="gen">${gp.map((g,i)=>slots[i]?`<div class="pair">${[g[0],g[1]].map(q=>q?c(q):blank(slots[i])).join("")}</div>`:"<div></div>").join("")}</div><div class="gap"></div>`:""}${slots.length?`<div class="gen">${slots.map(q=>q?c(q):blank(p)).join("")}</div><div class="gap"></div>`:""}
  <div class="focus">${c(p,"person").replace("</a>",'<small style="text-decoration:underline">Open their page</small></a>')}</div>
  ${many(sp.length>1?"Partners":"Partner",sp)}${many("Brothers and sisters",si)}${many("Children",ch)}</div>`;
