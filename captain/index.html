@@ -532,7 +532,7 @@ addEventListener("resize",()=>{const m=location.hash.match(/^#\/person\/(\w+)/),
 /* ---------- how two people are related ---------- */
 const MEKEY="album-me";let me="";try{me=localStorage.getItem(MEKEY)||""}catch{}
 const setMe=i=>{me=i;try{i?localStorage.setItem(MEKEY,i):localStorage.removeItem(MEKEY)}catch{}};
-const sx=(p,m,f,n)=>p.sex==="m"?m:p.sex==="f"?f:n,greats=n=>n<=0?"":n<3?"great-".repeat(n):n+"× great-";
+const mate=p=>p.partner?"partner":sx(p,"husband","wife","partner"),sx=(p,m,f,n)=>p.sex==="m"?m:p.sex==="f"?f:n,greats=n=>n<=0?"":n<3?"great-".repeat(n):n+"× great-";
 const ORD=["","first","second","third","fourth","fifth","sixth","seventh","eighth","ninth","tenth"],times=n=>["","once","twice","three times","four times","five times","six times","seven times","eight times","nine times"][n]||n+" times";
 /* what the person u steps up and v steps down is called */
 function kinWord(u,v,p,half){const h=half?"half-":"";
@@ -551,7 +551,7 @@ function blood(a,b,ua=ups(a)){const ub=ups(b);let best=null;for(const[i,x]of ua)
 /* blood first, then through one marriage at either end, then whatever joins them */
 function related(a,b){
  if(a===b)return{same:1,path:[a]};const ua=ups(a),A=P(a),B=P(b),x=blood(a,b,ua);if(x)return{...x,kind:"blood"};
- if((A.spouses||[]).includes(b))return{kind:"partner",word:sx(B,"husband","wife","partner"),path:[a,b]};
+ if((A.spouses||[]).includes(b))return{kind:"partner",word:mate(B),path:[a,b]};
  let best=null;const take=(r,cost,make)=>{if(r&&(!best||cost<best.cost))best={cost,...make(r)}};
  for(const s of spouses(B))take(blood(a,s.id,ua),0,r=>({cost:r.u+r.v,kind:"married",r,mid:s.id,path:[...r.path,b],word:r.u===0&&r.v===1?sx(B,"son","daughter","child")+"-in-law":r.u===1&&r.v===1&&!r.half?sx(B,"brother","sister","sibling")+"-in-law":""}));
  for(const s of spouses(A)){const r=blood(s.id,b);if(r&&(!best||r.u+r.v<best.cost))best={cost:r.u+r.v,kind:"through",r,mid:s.id,path:[a,...r.path],word:r.u===1&&!r.v?sx(B,"father","mother","parent")+"-in-law":r.u===1&&r.v===1&&!r.half?sx(B,"brother","sister","sibling")+"-in-law":""}}
@@ -560,12 +560,12 @@ function related(a,b){
 function relSentence(a,b,you){const A=P(a),B=P(b),r=related(a,b),w=you?"your":A.name+(/s$/.test(A.name)?"’":"’s"),is=isLiving(B)?"is":"was";
  if(!r)return"No connection between them is recorded yet.";if(r.same)return you?"That’s you.":"That’s the same person twice.";
  if(r.word)return`${B.name} ${is} ${w} ${r.word}.`;const M=r.mid&&P(r.mid);
- if(r.kind==="married")return`${B.name} ${is} the ${sx(B,"husband","wife","partner")} of ${w} ${r.r.word}, ${M.name}.`;
- if(r.kind==="through")return`${B.name} ${is} the ${r.r.word} of ${w} ${sx(M,"husband","wife","partner")}, ${M.name}.`;
+ if(r.kind==="married")return`${B.name} ${is} the ${mate(B)} of ${w} ${r.r.word}, ${M.name}.`;
+ if(r.kind==="through")return`${B.name} ${is} the ${r.r.word} of ${w} ${mate(M)}, ${M.name}.`;
  return`${B.name} and ${you?"you":A.name} are joined by marriage, ${r.path.length-1} steps apart.`}
 const kinship=path=>relSentence(path[0],path.at(-1),false);
 const joinNames=a=>a.length>2?a.slice(0,-1).join(", ")+" and "+a.at(-1):a.join(" and ");
-const stepWord=(p,q)=>(p.parents||[]).includes(q.id)?sx(q,"his father","his mother","a parent").replace("his",sx(p,"his","her","their")):(q.parents||[]).includes(p.id)?sx(p,"his","her","their")+" "+sx(q,"son","daughter","child"):sx(p,"his","her","their")+" "+sx(q,"husband","wife","partner");
+const stepWord=(p,q)=>(p.parents||[]).includes(q.id)?sx(q,"his father","his mother","a parent").replace("his",sx(p,"his","her","their")):(q.parents||[]).includes(p.id)?sx(p,"his","her","their")+" "+sx(q,"son","daughter","child"):sx(p,"his","her","their")+" "+mate(q);
 /* ---------- explore ---------- */
 const PAGES=[["related","How am I related to…?","Pick yourself and anyone else. It names the relationship and shows the path between you."],["map","Places in our story","Where people were born, lived, married, worked and were remembered. Move through the years and watch the family travel."],["today","On this day","Births, weddings and other dates, for today and every other day of the year."],["mysteries","Mystery board","Questions nobody has answered yet. You may know something."],["quiz","Family quiz","Ten questions, different each time."],["share","Share files","Send in photographs, letters and documents for the family record."],["print","Print the tree","A chart for the wall, or the whole tree on sheets to tape together."]];
 const has={map:()=>D.map?.geo&&D.map.places,mysteries:()=>D.mysteries?.length,quiz:()=>D.quiz?.length>3,share:()=>upUrl()};
