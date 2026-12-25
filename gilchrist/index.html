@@ -532,7 +532,7 @@ addEventListener("resize",()=>{const m=location.hash.match(/^#\/person\/(\w+)/),
 /* ---------- how two people are related ---------- */
 const MEKEY="album-me";let me="";try{me=localStorage.getItem(MEKEY)||""}catch{}
 const setMe=i=>{me=i;try{i?localStorage.setItem(MEKEY,i):localStorage.removeItem(MEKEY)}catch{}};
-const mate=p=>p.partner?"partner":sx(p,"husband","wife","partner"),sx=(p,m,f,n)=>p.sex==="m"?m:p.sex==="f"?f:n,greats=n=>n<=0?"":n<3?"great-".repeat(n):n+"× great-";
+const mate=p=>p.mate||(p.partner?"partner":"")||sx(p,"husband","wife","partner"),sx=(p,m,f,n)=>p.sex==="m"?m:p.sex==="f"?f:n,greats=n=>n<=0?"":n<3?"great-".repeat(n):n+"× great-";
 const ORD=["","first","second","third","fourth","fifth","sixth","seventh","eighth","ninth","tenth"],times=n=>["","once","twice","three times","four times","five times","six times","seven times","eight times","nine times"][n]||n+" times";
 /* what the person u steps up and v steps down is called */
 function kinWord(u,v,p,half){const h=half?"half-":"";
