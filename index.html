@@ -275,6 +275,7 @@ body.capt .views .btn[aria-pressed=true]{background:var(--cloth);border-color:va
 body.capt .nc:not(.no){background:#efe5f1;border-color:#a78bac}body.capt .close path{stroke:#9d86a2}
 @media(min-width:761px){.wood{max-height:82vh}}
 @media print{.wood{max-height:none}}
+body:not(.capt) .plate h1{font-size:clamp(1.9rem,6.5vw,2.25rem);line-height:1.12;text-wrap:balance}
 
 </style>
 </head>
@@ -313,7 +314,7 @@ const band=(d,o)=>`<path d="${d}" stroke="#1d2c44" stroke-width="42"/><path d="$
 const RIVERS=`<svg viewBox="0 0 240 240" role="img" aria-label="Three rivers meeting"><defs><clipPath id="rv"><ellipse cx="120" cy="120" rx="97" ry="107"/></clipPath></defs><g fill="none"><g clip-path="url(#rv)">${band("M196 250C188 206 206 176 168 152S132 128 118 118")}${band("M240 -14C196 34 186 74 132 106S52 122 -8 176")}</g><g stroke="#1d2c44"><ellipse cx="120" cy="120" rx="98" ry="108" stroke-width="3.4"/><ellipse cx="120" cy="120" rx="106" ry="116" stroke-width="1.4"/></g></g></svg>`;
 const mark=k=>k==="a"?`<img src="${ROOT}arms.png" alt="Gilchrist coat of arms, with the motto Fide et Fiducia" width="820" height="944">`:k==="b"?RIVERS:"";
 function look(k){document.body.classList.toggle("capt",k==="b");$("meta[name=theme-color]").content=k==="b"?"#6d4a73":"#24493f"}
-function gate(k){SIDE=k;look(k);$("#doors").hidden=true;$("#gate").hidden=false;$("#gmark").innerHTML=mark(k);$("#gname").textContent=k?`The ${NAME[k]} family`:"Both families";document.title=$("#gname").textContent;const o=k==="a"?"b":"a";$("#goth").innerHTML=k?`Looking for the ${NAME[o]} side? <a href="${ROOT}${DIR[o]}/">Go there</a>`:`<a href="./">Choose one side</a>`;$("#pw").focus({preventScroll:true})}
+function gate(k){SIDE=k;look(k);$("#doors").hidden=true;$("#gate").hidden=false;$("#gmark").innerHTML=mark(k);$("#gname").textContent=k==="a"?"The Gilchrist Family Genealogical Record":k?`The ${NAME[k]} family`:"Both families";document.title=$("#gname").textContent;const o=k==="a"?"b":"a";$("#goth").innerHTML=k?`Looking for the ${NAME[o]} side? <a href="${ROOT}${DIR[o]}/">Go there</a>`:`<a href="./">Choose one side</a>`;$("#pw").focus({preventScroll:true})}
 if(SIDE)gate(SIDE);else{$("#doors").hidden=false;$$("[data-mark]").forEach(n=>n.innerHTML=mark(n.dataset.mark));$$("[data-to]").forEach(a=>a.href=a.dataset.to+"/"+location.hash);$("#whole").onclick=()=>gate("")}
 /* D is what this version shows. FULL is the whole album; the people and stories in both are the same objects. */
 const LISTS=["people","stories","mysteries","quiz","days"];let was={};
