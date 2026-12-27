@@ -127,7 +127,8 @@ main{max-width:74rem;margin:auto;padding:2.6rem 1.5rem 7rem}
 .focus .nc{border-width:2px;border-color:var(--ink);padding:.9rem .8rem}.focus .nc b{font:400 1.7rem/1.1 var(--display)}
 .close h2{font:400 1.05rem var(--body);color:var(--soft);margin:1.5rem 0 .5rem}
 .many{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.6rem}
-.startv{margin-bottom:1.6rem}.start{max-width:60rem}.start h2{margin:0 0 .3rem}.start h3{margin:1.6rem 0 .6rem;font-size:1.05rem}.start input{max-width:24rem;width:100%}.start .hint2{min-height:1.5em;margin:.5rem 0 .6rem}
+.startv{margin-bottom:1.6rem}.daily .note{max-width:38rem;margin:.7rem 0 0;font-size:.92rem;opacity:.85}
+.start{max-width:60rem}.start h2{margin:0 0 .3rem}.start h3{margin:1.6rem 0 .6rem;font-size:1.05rem}.start input{max-width:24rem;width:100%}.start .hint2{min-height:1.5em;margin:.5rem 0 .6rem}
 .hint2{color:var(--soft);margin:0 0 1rem}
 /* person */
 .person{display:grid;grid-template-columns:auto 1fr;gap:2.2rem;align-items:center;margin-bottom:2.4rem}
@@ -530,6 +531,7 @@ function person(p){
  <div class="kin"><svg aria-hidden="true"></svg>${col("Grandparents",gp)}${col("Parents",pa)}${col(sp.length?"With partner":"",sp,1)}${col("Children",ch)}</div>
  ${si.length?`<section class="part"><h2>Brothers and sisters</h2><div class="pics">${si.map(q=>card(q).replace('class="card"','class="card" style="background:none"')).join("")}</div></section>`:""}
  ${p.bio?`<section class="part"><h2>Life</h2><div class="prose">${esc(p.bio)}</div></section>`:""}
+ ${p.day?`<section class="part daily"><h2>What daily life may have been like</h2><div class="prose">${esc(p.day)}</div><p class="note">This pictures the time and place. It isn’t a record of what this person did.${(D.dayMore?.[p.dayKey]||[]).length?` To read more: ${D.dayMore[p.dayKey].map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}</a>`).join(", ")}.`:""}</p></section>`:""}
  ${p.photos?.length?`<section class="part"><h2>Photos</h2>${pics(p.photos)}</section>`:""}
  ${st.length?`<section class="part"><h2>Stories</h2>${st.map(storyHTML).join("")}</section>`:""}`;
  wires(p,pa,ch)}
