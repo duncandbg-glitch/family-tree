@@ -127,6 +127,9 @@ main{max-width:74rem;margin:auto;padding:2.6rem 1.5rem 7rem}
 .focus .nc{border-width:2px;border-color:var(--ink);padding:.9rem .8rem}.focus .nc b{font:400 1.7rem/1.1 var(--display)}
 .close h2{font:400 1.05rem var(--body);color:var(--soft);margin:1.5rem 0 .5rem}
 .many{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.6rem}
+.leaf.lp{padding:3px 4px 3px 50px;font-size:14.5px;line-height:1.04}.leaf.lp small{font-size:13px;margin-top:2px}.leaf.lp.long{font-size:13px}.leaf.lp img{position:absolute;left:0;top:0;width:46px;height:100%;object-fit:cover}
+.on .leaf.lp:not(.hit) img{opacity:.45}
+.np{width:3.4rem;height:4.3rem;border-radius:50%;object-fit:cover;border:3px solid var(--sheet);outline:1px solid #94a2c0;margin:.2rem auto .4rem;display:block}.focus .np{width:6rem;height:7.6rem;border-width:4px;margin-bottom:.7rem}
 .startv{margin-bottom:1.6rem}.daily .note{max-width:38rem;margin:.7rem 0 0;font-size:.92rem;opacity:.85}
 .start{max-width:60rem}.start h2{margin:0 0 .3rem}.start h3{margin:1.6rem 0 .6rem;font-size:1.05rem}.start input{max-width:24rem;width:100%}.start .hint2{min-height:1.5em;margin:.5rem 0 .6rem}
 .hint2{color:var(--soft);margin:0 0 1rem}
@@ -376,6 +379,7 @@ const years=p=>{const b=yr(p.born),d=yr(p.died);return b&&d?b+"–"+d:b?(isLivin
 function desc(p,set=new Set()){for(const k of kids(p))if(!set.has(k.id)){set.add(k.id);desc(k,set)}return set}
 const img=s=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s)?s:"";
 const face=(p,c)=>{const f=p.photos?.[0]&&img(p.photos[0].src);return f?`<img class="oval ${c}" src="${f}" alt="">`:`<span class="oval ${c}" aria-hidden="true">${esc(p.name.split(/\s+/).filter(w=>/^\p{L}/u.test(w)&&!/^(Jr|Sr)\b/.test(w)).map(w=>w[0]).filter((x,i,a)=>!i||i==a.length-1).join(""))}</span>`};
+const pic=(p,c)=>{const f=p.photos?.[0]&&img(p.photos[0].src);return f?`<img class="${c}" src="${f}" alt="">`:""};
 const card=(p,me)=>`<${me?"div":`a href="#/person/${esc(p.id)}"`} class="card${me?" me":""}" data-id="${esc(p.id)}">${face(p,"sm")}<span><b>${esc(p.name)}</b><small>${esc(years(p))}</small></span></${me?"div":"a"}>`;
 /* ---------- the two sides of the family, meeting at one couple ---------- */
 const rel={par:parents,sp:spouses,kid:kids};
@@ -450,7 +454,7 @@ const wireViews=()=>$$("[data-view]").forEach(b=>b.onclick=()=>{view=b.dataset.v
 /* one person with parents, grandparents, partners, brothers and sisters, and children; tap anyone to move there */
 function start(){
  const L=layout("both"),nm=(a,b)=>a.name.localeCompare(b.name),gen=L.rows.map(r=>r.flatMap(g=>g.m)).filter(r=>r.length).slice(-3).reverse(),M=sides(),flat=t=>t.normalize("NFD").replace(/[^\p{L}\p{N} ]/gu,"").toLowerCase();
- const c=q=>`<a class="nc s${M.get(q.id)||"a"}" lang="en" href="#/tree/${esc(q.id)}"><b>${esc(q.name)}</b><small>${esc(years(q))}</small></a>`,many=(t,a)=>`<h3>${t}</h3><div class="many">${a.map(c).join("")}</div>`;
+ const c=q=>`<a class="nc s${M.get(q.id)||"a"}" lang="en" href="#/tree/${esc(q.id)}">${pic(q,"np")}<b>${esc(q.name)}</b><small>${esc(years(q))}</small></a>`,many=(t,a)=>`<h3>${t}</h3><div class="many">${a.map(c).join("")}</div>`;
  $("#main").innerHTML=top0()+`<div class="startv">${views()}</div><section class="start"><h2>Who would you like to start with?</h2><p>Choose yourself, or anyone in the family. The tree opens around them.</p><label for="sq">Find a name</label><input type="text" id="sq" autocomplete="off" spellcheck="false"><p id="sn" class="hint2" role="status"></p><div id="sl"></div></section>`;
  const show=()=>{const t=flat($("#sq").value).split(" ").filter(Boolean),f=t.length?D.people.filter(p=>{const n=flat(p.name);return t.every(x=>n.includes(x))}).sort(nm):[];
   $("#sn").textContent=!t.length?"":!f.length?"No one by that name. Try just a first or last name.":f.length>40?`${f.length} people. Here are the first 40.`:f.length===1?"1 person":`${f.length} people`;
@@ -460,7 +464,7 @@ function near(){
  if(!P(nearId))return start();
  const M=sides(),p=P(nearId);
  const ord=(a,b)=>(M.get(a.id)==="b")-(M.get(b.id)==="b"),pa=parents(p).sort(ord),sp=spouses(p),ch=kids(p),si=sibs(p);
- const c=(q,x="")=>`<a class="nc s${M.get(q.id)||"a"}${/\S{11}/.test(q.name)?" wide":""}" lang="en" href="#/${x||"tree"}/${esc(q.id)}" data-id="${esc(q.id)}"><b>${esc(q.name)}</b><small>${esc(years(q))}</small></a>`,blank=q=>`<span class="nc no">${hid(q?.parents).length?"On the "+NAME[D.sideKey==="a"?"b":"a"]+" side":"Not recorded"}</span>`;
+ const c=(q,x="")=>`<a class="nc s${M.get(q.id)||"a"}${/\S{11}/.test(q.name)?" wide":""}" lang="en" href="#/${x||"tree"}/${esc(q.id)}" data-id="${esc(q.id)}">${pic(q,"np")}<b>${esc(q.name)}</b><small>${esc(years(q))}</small></a>`,blank=q=>`<span class="nc no">${hid(q?.parents).length?"On the "+NAME[D.sideKey==="a"?"b":"a"]+" side":"Not recorded"}</span>`;
  const slots=pa.length?[pa[0],pa[1]]:[],gp=slots.map(q=>q?parents(q).sort(ord):[]),many=(t,a)=>a.length?`<h2>${t}</h2><div class="many">${a.map(q=>c(q)).join("")}</div>`:"";
  $("#main").innerHTML=top0()+`<div class="tools near"><div><label for="who">Find someone</label><select id="who">${opts([...D.people].sort((a,b)=>a.name.localeCompare(b.name)),p.id)}</select></div>${views()}</div>
  <p class="hint2">Choose anyone to move the tree to them, or <a href="#/">start with someone else</a>.</p>
@@ -484,7 +488,7 @@ function tree(){
  if(view==="near")return near();
  const L=layout(view),list=D.people.filter(p=>L.grp.has(p.id)).sort((a,b)=>a.name.localeCompare(b.name));trace=trace.map(x=>L.grp.has(x)?x:"");
  $("#main").innerHTML=top0()+`<div class="tools"><details class="trace${matchMedia("(max-width:760px)").matches?" fold":""}"${matchMedia("(max-width:760px)").matches&&!trace[0]&&!trace[1]?"":" open"}><summary>Trace a line between two people</summary><div><div><label for="ta">Trace a line from</label><select id="ta">${opts(list,trace[0])}</select></div><div><label for="tb">To</label><select id="tb">${opts(list,trace[1])}</select></div></div></details>${views()}<div class="zoom"><button class="btn plain" id="zo" aria-label="Zoom out">−</button><button class="btn plain" id="zf">Fit</button><button class="btn plain" id="zi" aria-label="Zoom in">+</button></div></div><p id="kin" role="status"></p>
- <div class="wood" id="wood" tabindex="0" role="region" aria-label="Family tree"><div class="plot" style="width:${L.W}px;height:${L.H}px"><svg width="${L.W}" height="${L.H}" aria-hidden="true">${L.mid?`<rect class="ba" x="-20" y="-20" width="${L.mid+20}" height="${L.H+40}"/><rect class="bb" x="${L.mid}" y="-20" width="${L.W-L.mid+20}" height="${L.H+40}"/><path class="fold" d="M${L.mid} -20V${L.meet*RH+CH+11}"/>`:""}<path id="wl"/><path id="jk" class="jn"/><path id="ja" class="jn"/><path id="jb" class="jn"/><path id="wt"/></svg>${L.mid?`<div class="half ha" style="right:${L.W-L.mid+34}px">${esc(sideName("a"))}</div><div class="half hb" style="left:${L.mid+34}px">${esc(sideName("b"))}</div>`:""}${L.rows.flat().flatMap(g=>g.m).map(p=>`<a class="leaf s${L.m.get(p.id)||"a"}${p.name.length>24?" long":""}" href="#/person/${esc(p.id)}" data-id="${esc(p.id)}" style="left:${L.cx(p.id)-CW/2}px;top:${L.y(p.id)}px"><b>${esc(p.name)}</b><small>${esc(years(p))}</small></a>`).join("")}</div></div>`;
+ <div class="wood" id="wood" tabindex="0" role="region" aria-label="Family tree"><div class="plot" style="width:${L.W}px;height:${L.H}px"><svg width="${L.W}" height="${L.H}" aria-hidden="true">${L.mid?`<rect class="ba" x="-20" y="-20" width="${L.mid+20}" height="${L.H+40}"/><rect class="bb" x="${L.mid}" y="-20" width="${L.W-L.mid+20}" height="${L.H+40}"/><path class="fold" d="M${L.mid} -20V${L.meet*RH+CH+11}"/>`:""}<path id="wl"/><path id="jk" class="jn"/><path id="ja" class="jn"/><path id="jb" class="jn"/><path id="wt"/></svg>${L.mid?`<div class="half ha" style="right:${L.W-L.mid+34}px">${esc(sideName("a"))}</div><div class="half hb" style="left:${L.mid+34}px">${esc(sideName("b"))}</div>`:""}${L.rows.flat().flatMap(g=>g.m).map(p=>`<a class="leaf s${L.m.get(p.id)||"a"}${p.name.length>24?" long":""}${pic(p,"")?" lp":""}" href="#/person/${esc(p.id)}" data-id="${esc(p.id)}" style="left:${L.cx(p.id)-CW/2}px;top:${L.y(p.id)}px">${pic(p,"")}<b>${esc(p.name)}</b><small>${esc(years(p))}</small></a>`).join("")}</div></div>`;
  const{d,jd,toKid,elbow,wed}=treeLines(L,list);
  for(const k in jd)$("#"+k).setAttribute("d",jd[k]);
  $("#wl").setAttribute("d",d);
